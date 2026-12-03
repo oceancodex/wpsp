@@ -8,6 +8,7 @@
 			       value="{{ $attachment_value ?? '' }}"
 			       class="media-attachment-value hiddenx m-0"
 			       placeholder="{{ $attachment_placeholder ?? 'Attachment ID' }}"
+				   data-default_placeholder="Attachment ID"
 			/>
 			<input type="text"
 			       id="{{ $url_id ?? '' }}"
@@ -15,6 +16,7 @@
 			       value="{{ $url_value ?? '' }}"
 			       class="media-url-value hiddenx m-0"
 			       placeholder="{{ $url_placeholder ?? 'URL' }}"
+				   data-default_placeholder="URL"
 			/>
 			<input type="text"
 			       id="{{ $file_name_id ?? '' }}"
@@ -22,6 +24,7 @@
 			       value="{{ $file_name_value ?? '' }}"
 			       class="media-file-name-value m-0 w-100 border-start-0 border-end-0"
 			       placeholder="{{ $file_name_placeholder ?? 'File name' }}"
+				   data-default_placeholder="File name"
 			/>
 		</div>
 		<button class="button button-remove rounded-start-0" type="button">Xóa</button>
