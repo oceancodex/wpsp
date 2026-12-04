@@ -5,6 +5,7 @@
 @endsection
 
 @section('qe_content')
+	@php wp_nonce_field('wpsp_bulk_edit_users', '_wpsp_bulk_nonce', false); @endphp
 	<div class="row">
 		<div class="col col-auto">
 			<label for="bulk_edit[name]" class="d-block mb-1">Name</label>

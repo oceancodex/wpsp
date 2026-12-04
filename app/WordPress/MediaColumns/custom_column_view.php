@@ -49,7 +49,7 @@ class custom_column_view extends BaseMediaColumn {
 //			$query->query_vars['meta_key'] = 'icon';
 //			$query->query_vars['orderby'] = 'meta_value';
 
-			$query->query_vars['orderby'] = 'term_id';
+			$query->query_vars['orderby'] = 'ID'; // WP_Query (attachment) không có cột term_id.
 		}
 	}
 

@@ -91,19 +91,30 @@ class ApisController extends BaseController {
 			wp_send_json(['success' => false, 'message' => 'Missing credentials'], 422);
 		}
 
-		$auth = Funcs::auth()->attempt(['name' => $login, 'password' => $password]);
-
-		if (!$auth) {
+		// validate() thay vì attempt(): chỉ kiểm tra thông tin đăng nhập, không tạo session đăng nhập cho request API.
+		$guard = Funcs::auth()->guard();
+		if (!$guard->validate(['name' => $login, 'password' => $password])) {
 			wp_send_json(['success' => false, 'message' => 'Invalid credentials'], 422);
 		}
 
 		/** @var UsersModel $user */
-		$user = Funcs::auth()->user();
-		$token = Str::random(64);
-		if (($user && $refresh) || !$user->api_token) {
-			$user->api_token = hash('sha256', $token);
-			$user->save();
+		$user = $guard->getLastAttempted();
+
+		/**
+		 * DB chỉ lưu hash (sha256) của token → không thể trả lại token cũ.
+		 * - Chưa có token hoặc refresh=1 → tạo token mới, lưu hash, trả token.
+		 * - Đã có token mà không refresh → báo lỗi thay vì trả về một token chưa được lưu (không dùng được).
+		 */
+		if ($user->api_token && !$refresh) {
+			wp_send_json([
+				'success' => false,
+				'message' => 'API token already exists. Send "refresh=1" to issue a new token (the old one will be revoked).',
+			], 409);
 		}
+
+		$token           = Str::random(64);
+		$user->api_token = hash('sha256', $token);
+		$user->save();
 
 		wp_send_json([
 			'success' => true,
@@ -440,7 +451,18 @@ class ApisController extends BaseController {
 
 		// Nếu có user, thực hiện update.
 		if ($user && ($user->ID == $id || $user->id == $id)) {
-			$user->update($wpRestRequest->get_params());
+			// Chỉ cập nhật các field đã được UsersUpdateRequest validate (name, email).
+			// Không đưa thẳng get_params() vào update(): sẽ cho phép ghi password (không hash), api_token...
+			try {
+				$validated = $request->validated();
+			}
+			catch (\Throwable $e) {
+				// FormRequest chưa được validate (không resolve qua container) → validate ngay.
+				$request->setContainer(Funcs::app())->validateResolved();
+				$validated = $request->validated();
+			}
+			$data = array_intersect_key($validated, array_flip(['name', 'email']));
+			$user->update($data);
 
 			$user = Funcs::auth()->user() ?? null;
 
@@ -511,38 +533,52 @@ class ApisController extends BaseController {
 //		return ['success' => false, 'message' => 'Invalid credentials'];
 	}
 
+	/**
+	 * Tìm access token Sanctum từ header "Authorization: Bearer {id}|{token}" (hoặc chỉ {token}).
+	 *
+	 * - PersonalAccessToken::findToken() kiểm tra cả id lẫn hash của token (so sánh an toàn).
+	 * - Token đã hết hạn (expires_at trong quá khứ) bị coi là không hợp lệ: không được dùng
+	 *   token hết hạn để refresh ra token mới.
+	 *
+	 * @return \Laravel\Sanctum\PersonalAccessToken|null
+	 */
+	protected function findValidSanctumToken() {
+		$bearer = $this->funcs->_getBearerToken();
+
+		if (!is_string($bearer) || $bearer === '') {
+			return null;
+		}
+
+		$accessToken = \Laravel\Sanctum\PersonalAccessToken::findToken($bearer);
+
+		if (!$accessToken) {
+			return null;
+		}
+
+		if ($accessToken->expires_at && Carbon::parse($accessToken->expires_at)->isPast()) {
+			return null;
+		}
+
+		$expiration = $this->funcs->_config('sanctum.expiration');
+		if ($expiration && $accessToken->created_at && Carbon::parse($accessToken->created_at)->addMinutes((int)$expiration)->isPast()) {
+			return null;
+		}
+
+		return $accessToken;
+	}
+
 	public function sanctumRefreshAccessToken(\WP_REST_Request $wpRestRequest, $path, $fullPath, $requestPath) {
-		$accessToken = $this->funcs->_getBearerToken();
-		$accessToken = $accessToken ? explode('|', $accessToken)[1] : null;
+		/** @var \Laravel\Sanctum\PersonalAccessToken|null $accessToken */
+		$accessToken = $this->findValidSanctumToken();
 
 		if (!$accessToken) {
 			wp_send_json([
 				'success' => false,
 				'data'    => null,
-				'message' => 'Invalid access token',
+				'message' => 'Invalid or expired access token',
 			], 401);
 			exit;
 		}
-
-		// Tìm user sở hữu refresh token này qua quan hệ tokens() của HasApiTokens.
-		$user = UsersModel::query()->whereHas('tokens', function($q) use ($accessToken) {
-			$q->where('token', hash('sha256', $accessToken));
-		})->first();
-
-		if (!$user) {
-			wp_send_json([
-				'success' => false,
-				'data'    => null,
-				'message' => 'Invalid access token',
-			], 401);
-			exit;
-		}
-
-		// Lấy đúng token row từ quan hệ.
-		/** @var \Laravel\Sanctum\PersonalAccessToken $accessToken */
-		$accessToken = $user->tokens()
-			->where('token', hash('sha256', $accessToken))
-			->first();
 
 		// Sinh token mới.
 		$plainAccessToken = sprintf(
@@ -570,8 +606,9 @@ class ApisController extends BaseController {
 	}
 
 	public function sanctumRevokeAccessToken(\WP_REST_Request $wpRestRequest, $path, $fullPath, $requestPath) {
-		$accessToken = $this->funcs->_getBearerToken();
-		$accessToken = $accessToken ? explode('|', $accessToken)[1] : null;
+		// Thu hồi được cả token đã hết hạn → chỉ cần token tồn tại (findToken kiểm tra id + hash).
+		$bearer      = $this->funcs->_getBearerToken();
+		$accessToken = (is_string($bearer) && $bearer !== '') ? \Laravel\Sanctum\PersonalAccessToken::findToken($bearer) : null;
 
 		if (!$accessToken) {
 			wp_send_json([
@@ -582,29 +619,7 @@ class ApisController extends BaseController {
 			exit;
 		}
 
-		// Tìm user sở hữu refresh token này qua quan hệ tokens() của HasApiTokens.
-		$user = UsersModel::query()->whereHas('tokens', function($q) use ($accessToken) {
-			$q->where('token', hash('sha256', $accessToken));
-		})->first();
-
-		if (!$user) {
-			wp_send_json([
-				'success' => false,
-				'data'    => null,
-				'message' => 'Invalid access token',
-			], 401);
-			exit;
-		}
-
-		// Lấy đúng token row từ quan hệ.
-		/** @var \Laravel\Sanctum\PersonalAccessToken $accessToken */
-		$accessToken = $user->tokens()
-			->where('token', hash('sha256', $accessToken))
-			->first();
-
-		if ($accessToken) {
-			$accessToken->delete();
-		}
+		$accessToken->delete();
 
 		wp_send_json([
 			'success' => true,
