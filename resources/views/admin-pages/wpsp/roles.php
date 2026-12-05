@@ -3,6 +3,7 @@ if(isset($requestParams['action']) && $requestParams['action'] == 'create') :
 ?>
     <form method="POST">
         <input name="action" value="create_role" type="hidden"/>
+        <?php wp_nonce_field('wpsp_create_role'); ?>
         <div id="poststuff" class="row gx-3">
             <div class="col">
                 <div class="meta-box-sortables ui-sortable">

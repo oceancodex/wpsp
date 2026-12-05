@@ -421,10 +421,19 @@ echo "\n\n";
 exec('composer update');
 
 echo "\n";
-echo green('Running "php artisan key:generate --ansi"');
+echo green('Running "php artisan key:generate --ansi --force"');
 echo "\n";
 
-exec('php artisan key:generate --ansi');
+/**
+ * Bắt buộc tạo APP_KEY mới cho plugin: .env được copy từ .env.example nên đang chứa key
+ * công khai của template. Dùng passthru() để thấy lỗi nếu không ghi được key, và dừng
+ * cài đặt thay vì để plugin chạy với key công khai.
+ */
+passthru('php artisan key:generate --ansi --force', $keyGenerateStatus);
+if ($keyGenerateStatus !== 0) {
+	fwrite(STDERR, red("Failed to generate a new application key. Run \"php artisan key:generate --force\" manually before using the plugin!\n"));
+	exit(1);
+}
 
 echo "\n";
 echo green('Running "php artisan migrate --graceful --ansi"');

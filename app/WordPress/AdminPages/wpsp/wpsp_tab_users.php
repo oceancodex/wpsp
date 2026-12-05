@@ -238,6 +238,8 @@ class wpsp_tab_users extends BaseAdminPage {
 	public function store(Request $request) {
 		$action = $this->request->get('doaction');
 		if ($action == 'create') {
+			$this->verifyAdminAction('wpsp_create_user', 'create_users');
+
 			$name     = $this->request->get('name');
 			$email    = $this->request->get('email');
 			$password = $this->request->get('password');
@@ -301,6 +303,8 @@ class wpsp_tab_users extends BaseAdminPage {
 	}
 
 	public function update(Request $request, $id) {
+		$this->verifyAdminAction('wpsp_update_user', 'edit_users');
+
 //		try {
 //			if (!$request->user()?->hasRole('super_admin')) {
 //				wp_die('You do not have permission to update this user!');
@@ -375,11 +379,20 @@ class wpsp_tab_users extends BaseAdminPage {
 		$bulkEdit = $this->request->query('bulk_edit');
 
 		if ($items && $bulkEdit) {
-			error_log(print_r($items, true));
-			error_log(print_r($bulkEdit, true));
+			// Route này chạy ở "init" cho mọi URL tab=users → phải tự kiểm tra quyền + nonce của form bulk edit.
+			$this->verifyAdminAction('wpsp_bulk_edit_users', 'manage_options', '_wpsp_bulk_nonce');
+
+			// Chỉ cho phép cập nhật các cột có trong form bulk edit (không cho ghi password, api_token...).
+			$allowedColumns = ['name', 'email'];
+			$bulkEdit = is_array($bulkEdit) ? array_intersect_key($bulkEdit, array_flip($allowedColumns)) : [];
 			$bulkEdit = array_filter($bulkEdit, function ($value) {
-				return $value !== null && $value !== '';
+				return is_scalar($value) && $value !== '';
 			});
+			$items = array_values(array_filter(array_map('intval', (array)$items)));
+
+			if (empty($bulkEdit) || empty($items)) {
+				return;
+			}
 
 			try {
 				$updated = UsersModel::query()

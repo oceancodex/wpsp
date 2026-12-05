@@ -175,29 +175,49 @@ class Funcs extends \WPSPCORE\Funcs {
 	 * Tự động hiển thị admin notice khi thực hiện các actions.
 	 */
 	public static function actionNotice(?Request $request = null) {
-		if ($request?->query('saved') || isset($_GET['saved']) || static::session('saved')) {
-			Funcs::notice(Funcs::trans('messages.notice_saved'), $_GET['notice_type'] ?? 'success');
+		/**
+		 * Giá trị lấy từ URL (?error=..., ?message=..., ?notice_type=...) hoặc session là dữ liệu
+		 * không tin cậy. Notice được in ra bằng {!! $notice !!}, nên phải escape trước khi đưa vào,
+		 * và notice_type chỉ nhận các giá trị hợp lệ (chống XSS phản chiếu).
+		 */
+		$query = function($key) use ($request) {
+			$value = $request?->query($key);
+			if ($value === null && isset($_GET[$key])) {
+				$value = wp_unslash($_GET[$key]);
+			}
+			return is_scalar($value) ? (string)$value : null;
+		};
+
+		$type = function($default) use ($query) {
+			$type = $query('notice_type');
+			return in_array($type, ['success', 'info', 'warning', 'error'], true) ? $type : $default;
+		};
+
+		$flags = [
+			'saved'     => 'messages.notice_saved',
+			'updated'   => 'messages.notice_updated',
+			'trashed'   => 'messages.notice_trashed',
+			'untrashed' => 'messages.notice_untrashed',
+			'deleted'   => 'messages.notice_deleted',
+			'locked'    => 'messages.notice_locked',
+		];
+
+		foreach ($flags as $flag => $transKey) {
+			if ($query($flag) !== null || static::session($flag)) {
+				Funcs::notice(esc_html(Funcs::trans($transKey)), $type('success'));
+				return;
+			}
 		}
-		elseif ($request?->query('updated') || isset($_GET['updated']) || static::session('updated')) {
-			Funcs::notice(Funcs::trans('messages.notice_updated'), $_GET['notice_type'] ?? 'success');
+
+		$error = $query('error') ?? static::session('error');
+		if (is_scalar($error) && (string)$error !== '') {
+			Funcs::notice(esc_html(Funcs::trans('messages.notice_error', ['error' => (string)$error])), $type('error'));
+			return;
 		}
-		elseif ($request?->query('trashed') ?? isset($_GET['trashed']) || static::session('trashed')) {
-			Funcs::notice(Funcs::trans('messages.notice_trashed'), $_GET['notice_type'] ?? 'success');
-		}
-		elseif ($request?->query('untrashed') ?? isset($_GET['untrashed']) || static::session('untrashed')) {
-			Funcs::notice(Funcs::trans('messages.notice_untrashed'), $_GET['notice_type'] ?? 'success');
-		}
-		elseif ($request?->query('deleted') ?? isset($_GET['deleted']) || static::session('deleted')) {
-			Funcs::notice(Funcs::trans('messages.notice_deleted'), $_GET['notice_type'] ?? 'success');
-		}
-		elseif ($request?->query('locked') ?? isset($_GET['locked']) || static::session('locked')) {
-			Funcs::notice(Funcs::trans('messages.notice_locked'), $_GET['notice_type'] ?? 'success');
-		}
-		elseif ($error = ($request?->query('error') ?? $_GET['error'] ?? null) || $err = static::session('error')) {
-			Funcs::notice(Funcs::trans('messages.notice_error', ['error' => $_GET['error'] ?? $err ?? '']), $_GET['notice_type'] ?? 'error');
-		}
-		elseif ($message = ($request?->query('message') ?? $_GET['message'] ?? null) || $msg = static::session('message')) {
-			Funcs::notice(Funcs::trans('messages.notice_message', ['message' => $_GET['message'] ?? $msg ?? '']), $_GET['notice_type'] ?? 'info');
+
+		$message = $query('message') ?? static::session('message');
+		if (is_scalar($message) && (string)$message !== '') {
+			Funcs::notice(esc_html(Funcs::trans('messages.notice_message', ['message' => (string)$message])), $type('info'));
 		}
 	}
 
