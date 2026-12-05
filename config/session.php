@@ -21,6 +21,25 @@ return [
 
 	'driver' => env('WPSP_SESSION_DRIVER', 'database'),
 
+	/*
+	|--------------------------------------------------------------------------
+	| Lazy Session
+	|--------------------------------------------------------------------------
+	|
+	| true (mặc định): khách chưa có session chỉ được lưu session + nhận cookie
+	| khi request thực sự dùng tới session: ghi dữ liệu (put, flash, withErrors,
+	| đăng nhập...) hoặc trang có in CSRF token (@csrf, csrf_token()). Các lượt
+	| xem bình thường không ghi database và không có Set-Cookie → page cache /
+	| CDN cache được trang front-end.
+	|
+	| Lưu ý: JS gửi request có CSRF (X-XSRF-TOKEN) từ một trang không in CSRF
+	| token sẽ không có cookie XSRF. Hãy in token vào trang (meta csrf-token /
+	| @csrf), hoặc đặt false để luôn start + lưu session như Laravel gốc.
+	|
+	*/
+
+	'lazy' => (bool)env('WPSP_SESSION_LAZY', true),
+
     /*
     |--------------------------------------------------------------------------
     | Session Lifetime

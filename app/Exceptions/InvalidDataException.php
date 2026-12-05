@@ -51,7 +51,7 @@ class InvalidDataException extends Exception {
 		 */
 
 		// Sử dụng view.
-		echo view('errors.default', [
+		echo Funcs::view('errors.default', [
 			'message'      => 'Vui lòng kiểm tra lại dữ liệu theo thông tin bên dưới:',
 			'code'         => $this->statusCode,
 			'errorMessage' => $errorList ?? $this->getMessage() ?? '',

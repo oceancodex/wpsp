@@ -210,6 +210,7 @@ class wpsp_tab_settings extends BaseAdminPage {
 	public function edit(Request $request, $id) {}
 
 	public function update(SettingsUpdateRequest $request) {
+		$this->verifyAdminAction('wpsp_save_settings');
 //		dd($this->request->route());
 
 //		try {

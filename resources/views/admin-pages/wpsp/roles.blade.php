@@ -4,7 +4,7 @@
 
 @section('after-title')
     <a href="?page={{$menuSlug}}&tab=roles&doaction=create" class="page-title-action button-secondary align-baseline">{{ wpsp_trans('Add new', null, true) }}</a>
-    <a href="?page={{$menuSlug}}&tab=roles&doaction=refresh" class="page-title-action button-primary">{{ wpsp_trans('Refresh all custom roles', null, true) }}</a>
+    <a href="{!! wp_nonce_url('?page=' . urlencode($menuSlug) . '&tab=roles&doaction=refresh', 'wpsp_refresh_roles') !!}" class="page-title-action button-primary">{{ wpsp_trans('Refresh all custom roles', null, true) }}</a>
 @endsection
 
 @section('content')
@@ -12,6 +12,7 @@
     @if ($current_request->get('doaction') == 'create')
         <form method="POST">
             <input name="action" value="create_role" type="hidden"/>
+            @php wp_nonce_field('wpsp_create_role'); @endphp
             <div id="poststuff" class="row gx-3">
                 <div class="col">
                     <div class="meta-box-sortables ui-sortable">

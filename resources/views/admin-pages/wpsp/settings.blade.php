@@ -6,6 +6,7 @@
 	@dump(session()->all())
     <form method="POST" autocomplete="off">
         <input name="action" value="save_settings" type="hidden"/>
+        @php wp_nonce_field('wpsp_save_settings'); @endphp
         @include('admin-pages.poststuff')
     </form>
 @endsection
