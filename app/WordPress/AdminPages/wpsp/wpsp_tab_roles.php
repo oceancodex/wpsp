@@ -193,6 +193,7 @@ class wpsp_tab_roles extends BaseAdminPage {
 	public function edit(Request $request, $id) {}
 
 	public function update(Request $request) {
+		$this->verifyAdminAction('wpsp_create_role');
 		try {
 			$name = $this->request->get('name');
 			if (!$name) throw new \Exception('Name is required. Please try again.');
@@ -223,6 +224,7 @@ class wpsp_tab_roles extends BaseAdminPage {
 	 */
 
 	public function refresh() {
+		$this->verifyAdminAction('wpsp_refresh_roles');
 		WPRoles::removeAllCustomRoles();
 		wp_redirect(admin_url('admin.php?page=' . $this->parent_slug . '&tab=roles&updated=refresh-custom-roles'));
 		exit();
