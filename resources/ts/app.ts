@@ -22,7 +22,7 @@ class App {
 					xsrf += append;
 				}
 
-				fetch('/wp-json/wpsp/v1/test-rate-limit-token', {
+				fetch('/wp-json/wpsp/v1/wpsp/test-rate-limit-token', {
 					method     : 'POST',
 					credentials: 'include',
 					headers    : {

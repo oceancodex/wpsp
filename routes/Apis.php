@@ -22,7 +22,7 @@ class Apis {
 	public function apis() {
 		Route::namespace('wpsp')->prefix('wpsp')->version('v1')->group(function() {
 			Route::name('api-token.')->prefix('api-token')->group(function() {
-				Route::get('get', [ApisController::class, 'getApiToken'])->name('get');
+				Route::post('get', [ApisController::class, 'getApiToken'])->name('get'); // POST: không đưa mật khẩu lên URL (log server, lịch sử trình duyệt).
 				Route::middleware([
 					'relation' => 'AND',
 					ApiTokenAuthentication::class,

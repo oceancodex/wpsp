@@ -120,6 +120,7 @@
     @elseif($current_request->get('doaction') == 'create')
         <form method="POST">
             <input name="action" value="create_user" type="hidden"/>
+            @php wp_nonce_field('wpsp_create_user'); @endphp
             <div id="poststuff" class="row gx-3">
                 <div class="col">
                     <div class="meta-box-sortables ui-sortable">
@@ -169,6 +170,7 @@
     @elseif($current_request->get('doaction') == 'edit')
         <form method="POST">
             <input name="action" value="update_user" type="hidden"/>
+            @php wp_nonce_field('wpsp_update_user'); @endphp
             <div id="poststuff" class="row gx-3">
                 <div class="col">
                     <div class="meta-box-sortables ui-sortable">

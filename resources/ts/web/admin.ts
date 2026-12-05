@@ -92,20 +92,15 @@ class Admin {
 				container.data('mediaFrame', mediaFrame);
 
 				mediaFrame.open();
-			});
-
-			/**
-			 * Remove image
-			 */
-			$(document).on('click', '.wpsp-admin-media-upload .button-remove', function() {
+			}).on('click', '.wpsp-admin-media-upload .button-remove', function() {
 				const container = $(this).closest('.wpsp-admin-media-upload');
 				let noImageURL = container.attr('data-no_image_url');
-				let placeholder = container.find('.media-file-name-value').attr('placeholder');
+				let defaultPlaceholder = container.find('.media-file-name-value').attr('data-default_placeholder');
 
 				container.find('.media-attachment-value').val('');
 				container.find('.media-url-value').val('');
 				container.find('.preview-image').attr('src', noImageURL);
-				container.find('.media-file-name-value').val('').attr('placeholder', placeholder);
+				container.find('.media-file-name-value').attr('value', '').attr('placeholder', defaultPlaceholder).val('');
 			});
 		});
 	}

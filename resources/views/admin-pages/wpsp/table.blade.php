@@ -11,6 +11,7 @@
     @if ($current_request->get('doaction') == 'create')
         <form method="POST">
             <input name="action" value="create_setting" type="hidden"/>
+            @php wp_nonce_field('wpsp_create_setting'); @endphp
             <div id="poststuff" class="row gx-3">
                 <div class="col">
                     <div class="meta-box-sortables ui-sortable">

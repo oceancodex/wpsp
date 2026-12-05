@@ -18,8 +18,15 @@ class AjaxsController extends BaseController {
 	 */
 
 	public function handleDatabase() {
+		// Action này có thể xoá / migrate toàn bộ database của plugin → chỉ dành cho quản trị viên.
+		if (!current_user_can('manage_options')) {
+			wp_send_json(Funcs::response(false, null, 'You are not allowed to perform this action.'), 403);
+		}
+
 		$nonce = $this->request->get('nonce');
-		if (!wp_verify_nonce($nonce, Funcs::config('app.short_name'))) die('Busted!');
+		if (!is_string($nonce) || !wp_verify_nonce($nonce, Funcs::config('app.short_name'))) {
+			wp_send_json(Funcs::response(false, null, 'Invalid nonce.'), 403);
+		}
 
 		$type = $this->request->get('type');
 
@@ -133,7 +140,14 @@ class AjaxsController extends BaseController {
 	}
 
 	public function ajaxUsersList(Request $request, $path, $fullPath) {
-		$users = get_users();
+		// Không trả nguyên WP_User: đối tượng này chứa user_pass (hash), user_activation_key, email...
+		$users = array_map(function(\WP_User $user) {
+			return [
+				'id'           => $user->ID,
+				'login'        => $user->user_login,
+				'display_name' => $user->display_name,
+			];
+		}, get_users(['fields' => 'all']));
 		wp_send_json([
 			'success' => true,
 			'data'    => $users,
