@@ -23,14 +23,14 @@ if(isset($requestParams['action']) && $requestParams['action'] == 'create') :
                             <div class="input-group mt-2 mb-3">
                                 <label for="name">
                                     Name:
-                                    <input type="text" id="name" name="name" class="w-100 mt-1" value="<?php echo $_POST['name'] ?? '' ?>"/>
+                                    <input type="text" id="name" name="name" class="w-100 mt-1" value="<?php echo esc_attr(wp_unslash($_POST['name'] ?? '')); ?>"/>
                                 </label>
                             </div>
 
                             <div class="input-group mt-2">
                                 <label for="guard_name">
                                     Guard name:
-                                    <input type="text" id="guard_name" name="guard_name" class="w-100 mt-1" value="<?php echo $_POST['guard_name'] ?? '' ?>"/>
+                                    <input type="text" id="guard_name" name="guard_name" class="w-100 mt-1" value="<?php echo esc_attr(wp_unslash($_POST['guard_name'] ?? '')); ?>"/>
                                 </label>
                             </div>
 
@@ -44,8 +44,8 @@ if(isset($requestParams['action']) && $requestParams['action'] == 'create') :
     </form>
 <?php else : ?>
     <form method="GET">
-        <input type="hidden" name="page" value="<?php echo $_REQUEST['page'] ?? '' ?>"/>
-        <input type="hidden" name="tab" value="<?php echo $_REQUEST['tab'] ?? '' ?>"/>
+        <input type="hidden" name="page" value="<?php echo esc_attr(wp_unslash($_REQUEST['page'] ?? '')); ?>"/>
+        <input type="hidden" name="tab" value="<?php echo esc_attr(wp_unslash($_REQUEST['tab'] ?? '')); ?>"/>
         <?php
         $table?->prepare_items();
         $table?->views();
