@@ -3,6 +3,7 @@
 namespace WPSP\App\Exceptions;
 
 use WPSP\App\Widen\Traits\InstancesTrait;
+use WPSP\Funcs;
 use WPSPCORE\App\Exceptions\BaseException;
 
 class ORMMappingException extends BaseException {
@@ -11,7 +12,7 @@ class ORMMappingException extends BaseException {
 
 	protected $originalException;
 
-	public function __construct($message = "", $code = 500, \Throwable $previous = null) {
+	public function __construct($message = "", $code = 500, ?\Throwable $previous = null) {
 		parent::__construct($message, $code, $previous);
 		$this->originalException = $previous;
 	}
@@ -27,10 +28,10 @@ class ORMMappingException extends BaseException {
 		/**
 		 * Với request AJAX hoặc REST API.
 		 */
-		if ($this->funcs->_expectsJson()) {
+		if (Funcs::expectsJson()) {
 
 			// Debug mode - hiển thị thông tin chi tiết
-			if ($this->funcs->env('APP_DEBUG', true) == 'true') {
+			if (Funcs::isDebug()) {
 				wp_send_json([
 					'success' => false,
 					'data'    => null,
@@ -67,10 +68,15 @@ class ORMMappingException extends BaseException {
 		 */
 
 		// Debug mode
-		if ($this->funcs->env('APP_DEBUG', true) == 'true') {
+		if (Funcs::isDebug()) {
 			// Sử dụng view.
 			try {
-				echo $this->funcs->view('errors.orm-mapping', [
+				// Plugin không có view này → rơi xuống wp_die() bên dưới.
+				if (!Funcs::instance()->_viewInstance()->exists('errors.orm-mapping')) {
+					throw new \RuntimeException('View errors.orm-mapping not found.');
+				}
+
+				echo Funcs::view('errors.orm-mapping', [
 					'message'   => $message,
 					'exception' => get_class($this->originalException ?: $this),
 					'file'      => $this->getFile(),
@@ -100,8 +106,10 @@ class ORMMappingException extends BaseException {
 		else {
 			// Sử dụng view.
 			try {
-				echo $this->funcs->view('errors.default', [
+				echo Funcs::view('errors.default', [
 					'message' => 'Đã xảy ra lỗi hệ thống. Vui lòng thử lại sau hoặc liên hệ quản trị viên.',
+					'code'    => 500,
+					'status'  => 'Lỗi hệ thống',
 				]);
 				exit;
 			}
@@ -125,7 +133,7 @@ class ORMMappingException extends BaseException {
 	 * Report exception to log
 	 */
 	public function report() {
-		if ($this->funcs->env('APP_DEBUG', true) == 'true') {
+		if (Funcs::isDebug()) {
 			error_log(sprintf(
 				'[ORMMappingException] %s in %s:%s',
 				$this->getMessage(),

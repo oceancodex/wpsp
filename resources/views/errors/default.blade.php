@@ -93,7 +93,7 @@
 
 <div class="error-container">
     <h1>ERROR: {{ $code ?? 204 }} - {{ $status ?? 'Lỗi không xác định'}}</h1>
-    <p class="subtitle">{!! $message !!}</p>
+    <p class="subtitle">{{ $message }}</p>
 
     {!! $errorMessage ?? '' !!}
 

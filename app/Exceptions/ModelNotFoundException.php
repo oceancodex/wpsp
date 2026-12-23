@@ -63,7 +63,7 @@ class ModelNotFoundException extends \Illuminate\Database\Eloquent\ModelNotFound
 
 		// Sử dụng wp_die.
 		wp_die(
-			'<h1>ERROR: 404 - Không tìm thấy bản ghi</h1><p>' . $message . '</p>',
+			'<h1>ERROR: 404 - Không tìm thấy bản ghi</h1><p>' . esc_html($message) . '</p>',
 			'ERROR: 404 - Không tìm thấy bản ghi',
 			[
 				'response'  => 404,

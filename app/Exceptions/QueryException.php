@@ -104,11 +104,10 @@ class QueryException extends BaseException {
 					'data'    => null,
 					'errors'  => [
 						[
-							'type'  => 'QueryException',
-							'error' => $wpdb->last_error ?? null,
+							'type' => 'QueryException',
 						],
 					],
-					'message' => $this->getMessage(),
+					'message' => 'Đã xảy ra lỗi hệ thống. Vui lòng thử lại sau hoặc liên hệ quản trị viên.',
 				], 500);
 			}
 
@@ -137,7 +136,7 @@ class QueryException extends BaseException {
 
 			// Sử dụng wp_die.
 			wp_die(
-				'<h1>ERROR: 500 - Lỗi truy vấn cơ sở dữ liệu</h1><p>' . $this->getMessage() . '</p>',
+				'<h1>ERROR: 500 - Lỗi truy vấn cơ sở dữ liệu</h1><p>' . esc_html($this->getMessage()) . '</p>',
 				'ERROR: 500 - Lỗi truy vấn cơ sở dữ liệu',
 				[
 					'response'  => 500,
@@ -146,11 +145,11 @@ class QueryException extends BaseException {
 			);
 		}
 
-		// Production mode.
+		// Production mode: không hiển thị lỗi database (chi tiết ghi trong report()).
 		else {
 			// Sử dụng wp_die.
 			wp_die(
-				'<h1>ERROR: 500 - Lỗi truy vấn cơ sở dữ liệu</h1><p>' . $this->getMessage() . '</p>',
+				'<h1>ERROR: 500 - Lỗi truy vấn cơ sở dữ liệu</h1><p>Đã xảy ra lỗi hệ thống. Vui lòng thử lại sau hoặc liên hệ quản trị viên.</p>',
 				'ERROR: 500 - Lỗi truy vấn cơ sở dữ liệu',
 				[
 					'response'  => 500,
