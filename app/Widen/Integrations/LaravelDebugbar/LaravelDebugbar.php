@@ -41,6 +41,7 @@ class LaravelDebugbar extends BaseIntegration {
 					&& !wp_doing_cron()
 					&& !wp_is_serving_rest_request()
 					&& !defined('REST_REQUEST')
+					&& $this->canViewDebugbar()
 				) {
 					$app = Funcs::app();
 					$debugbar = $app->make('debugbar');
@@ -58,6 +59,18 @@ class LaravelDebugbar extends BaseIntegration {
 				}
 			}, PHP_INT_MAX);
 		}
+	}
+
+	/**
+	 * Debugbar lộ query, session, request, đường dẫn file... → mặc định chỉ quản trị viên được xem,
+	 * kể cả khi app.debug đang bật. Đổi qua filter "wpsp_can_view_debugbar".
+	 */
+	public function canViewDebugbar(): bool {
+		if (!function_exists('current_user_can')) {
+			return false;
+		}
+
+		return (bool)apply_filters('wpsp_can_view_debugbar', current_user_can('manage_options'));
 	}
 
 }
