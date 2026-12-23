@@ -228,6 +228,12 @@ class wpsp_list_users extends BaseAdminPage {
 
 	public function styles() {
 		wp_enqueue_style(
+			Funcs::config('app.short_name') . '-toastr',
+			Funcs::instance()->_getPublicUrl('/widen/plugins/toastr/css/toastr.min.css'),
+			null,
+			Funcs::instance()->_getVersion()
+		);
+		wp_enqueue_style(
 			Funcs::config('app.short_name') . '-admin-css',
 			Funcs::instance()->_getPublicUrl() . '/css/admin.min.css',
 			null,
@@ -259,7 +265,15 @@ class wpsp_list_users extends BaseAdminPage {
 		);
 	}
 
-//	public function scripts() {}
+	public function scripts() {
+		// admin-pages/layout.blade.php sử dụng toastr.
+		wp_enqueue_script(
+			Funcs::config('app.short_name') . '-toastr',
+			Funcs::instance()->_getPublicUrl('widen/plugins/toastr/js/toastr.min.js'),
+			null,
+			Funcs::instance()->_getVersion()
+		);
+	}
 
 //	public function localizeScripts() {}
 

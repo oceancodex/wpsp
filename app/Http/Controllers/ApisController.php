@@ -62,20 +62,19 @@ class ApisController extends BaseController {
 //				['Retry-After' => 60]
 //			);
 
-			return Funcs::response(
+			return new \WP_REST_Response(Funcs::response(
 				false,
 				[
 					'rate_limit_remaining' => $rateLimitRemaining,
 				],
-				'Rate limit exceeded. Please try again later.',
-				429
-			);
+				'Rate limit exceeded. Please try again later.'
+			), 429);
 		}
 
 		return Funcs::response(true, [
 			'rate_limit_remaining' => $rateLimitRemaining,
 			'current_user_name'    => wp_get_current_user()->display_name,
-		], 'This is a new API end point!', 200);
+		], 'This is a new API end point!');
 	}
 
 	/*

@@ -96,7 +96,7 @@ class ActivityLogListTable extends BaseListTable {
 		$this->tab     = $this->request->query('tab');            // Tab hiện tại
 		$this->paged   = $this->request->query('paged') ?: 1;     // Số trang hiện tại
 		$this->type    = $this->request->query('type');           // Lọc theo loại (có thể là "All", "Published", "Trashed")
-		$this->search  = $this->request->query('s');              // Từ khóa tìm kiếm
+		$this->search  = is_string($search = $this->request->query('s')) ? trim($search) : null; // Từ khóa tìm kiếm
 
 		// Lấy sort từ URL (nếu không có thì dùng mặc định).
 		$this->orderby = $this->request->query('orderby') ?: $this->orderby;
@@ -111,7 +111,7 @@ class ActivityLogListTable extends BaseListTable {
 		 * URL này dùng để tạo link trong: phân trang, filters, view…
 		 */
 		$this->currentURL = Funcs::instance()->_buildUrl($this->request->getBaseUrl(), ['page' => $this->page, 'tab' => $this->tab]);
-		$this->currentURL .= $this->search ? '&s=' . $this->search : '';
+		$this->currentURL .= $this->search ? '&' . http_build_query(['s' => $this->search]) : '';
 
 		/**
 		 * ---
@@ -123,12 +123,12 @@ class ActivityLogListTable extends BaseListTable {
 				// Filter select thuộc dạng "multiple".
 				if ($filter === 'select_multiple_name_1' || $filter === 'select_multiple_name_2') {
 					foreach ($value as $k => $v) {
-						$this->currentURL .= '&filter[' . $filter . '][' . $k . ']=' . $v;
+						$this->currentURL .= '&' . http_build_query(['filter' => [$filter => [$k => $v]]]);
 					}
 				}
 				// Filter select không phải dạng "multiple" hoặc inputs.
 				else {
-					$this->currentURL .= '&filter[' . $filter . ']=' . $value;
+					$this->currentURL .= '&' . http_build_query(['filter' => [$filter => $value]]);
 				}
 			}
 		}
@@ -163,8 +163,8 @@ class ActivityLogListTable extends BaseListTable {
 	 */
 	public function get_views() {
 		return [
-			'all'       => '<a href="' . $this->currentURL . '" class="' . (($this->type == 'all' || !$this->type) ? 'current' : '') . '">All <span class="count">(' . $this->total_items . ')</span></a>',
-//			'published' => '<a href="' . $this->currentURL . '&type=published" class="' . ($this->type == 'published' ? 'current' : '') . '">Published <span class="count">(' . $this->total_items . ')</span></a>',
+			'all'       => '<a href="' . esc_url($this->currentURL) . '" class="' . (($this->type == 'all' || !$this->type) ? 'current' : '') . '">All <span class="count">(' . $this->total_items . ')</span></a>',
+//			'published' => '<a href="' . esc_url($this->currentURL . '&type=published') . '" class="' . ($this->type == 'published' ? 'current' : '') . '">Published <span class="count">(' . $this->total_items . ')</span></a>',
 		];
 	}
 
@@ -287,7 +287,7 @@ class ActivityLogListTable extends BaseListTable {
 		switch ($column_name) {
 			case 'id':
 			default:
-				return $item[$column_name] ?? null;
+				return esc_html($item[$column_name] ?? '');
 		}
 	}
 
@@ -297,7 +297,7 @@ class ActivityLogListTable extends BaseListTable {
 	public function column_cb($item) {
 		return sprintf(
 			'<input type="checkbox" name="items[]" value="%s" />',
-			$item['_id'] ?? $item['id']
+			esc_attr($item['_id'] ?? $item['id'])
 		);
 	}
 
@@ -312,7 +312,7 @@ class ActivityLogListTable extends BaseListTable {
 			'delete' => '<a href="' . Funcs::route('AdminPages', 'wpsp.activity_log.delete', ['id' => $item['id']], true) . '">Delete</a>',
 		];
 
-		return sprintf('%1$s %2$s', $item['name'], $this->row_actions($actions));
+		return sprintf('%1$s %2$s', esc_html($item['name']), $this->row_actions($actions));
 	}
 
 

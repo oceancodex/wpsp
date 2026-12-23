@@ -124,7 +124,7 @@ class AjaxsController extends BaseController {
 					'current_user_name'    => null,
 				],
 				'Rate limit exceeded. Please try again later.',
-			));
+			), 429);
 			exit;
 		}
 
