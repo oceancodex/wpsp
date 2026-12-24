@@ -85,6 +85,89 @@ function getWPTablePrefix() {
 	return null;
 }
 
+/**
+ * Tên ngắn được dùng làm tên class, tên hàm, slug và post type ("{tên}_content", WordPress cho tối đa 20 ký tự).
+ * Trả về nội dung lỗi, hoặc null nếu hợp lệ.
+ */
+function validateShortName(string $shortName): ?string {
+	if (!preg_match('/^[a-z](?:[a-z0-9_]{0,10}[a-z0-9])?$/', $shortName)) {
+		return 'Project short name must be 1-12 characters: a-z, 0-9, _ ; start with a letter and not end with "_".';
+	}
+
+	$reserved = ['self', 'parent', 'int', 'float', 'bool', 'string', 'true', 'false', 'null', 'void', 'iterable', 'object', 'mixed', 'never', 'enum', 'resource', 'numeric'];
+	if (in_array($shortName, $reserved, true) || token_get_all('<?php ' . $shortName)[1][0] !== T_STRING) {
+		return 'Project short name "' . $shortName . '" is a reserved word in PHP.';
+	}
+
+	return null;
+}
+
+/**
+ * Đổi tên của bản mẫu (wpsp_lite, wpsp-lite, wpsp) thành tên của plugin mới: slug trang admin, URL, REST, ajax,
+ * nonce, post type, shortcode, tên class, tên hàm, class CSS...
+ *
+ * Thay tất cả trong MỘT lượt: thay nhiều lượt sẽ sai khi tên mới cũng chứa "wpsp".
+ */
+function renameTemplate(string $text, string $shortName, string $textDomain, string $wpTablePrefix): string {
+	$slug = str_replace('_', '-', $shortName);
+
+	return preg_replace_callback(
+		'~
+			(?<keep>
+				  oceancodex/wpsp[a-z-]*
+				| wpsp-core(?:-lite)?
+				| ApisController::class,\s*\'wpsp(?:_lite)?\'      # Lệnh "make:api" gọi method này.
+				| function\ wpsp(?:_lite)?\(
+			)
+			| (?<domain>(?:\b__\((?:[^()\']|\'[^\']*\')*?,\s*|"textdomain":\s*)[\'"])wpsp(?:[_-]lite)?(?=[\'"])
+			| (?<db>(?<![A-Za-z0-9_])wp_wpsp(?:_lite)?)(?![A-Za-z])
+			| (?<chunk>webpackChunk)wpsp(?:_lite)?
+			| (?<![A-Za-z0-9$])wpsp(?:
+				  (?<under>_lite)(?![A-Za-z])
+				| (?<dash>-lite(?![A-Za-z])|(?=-|/block))
+				| (?![A-Za-z])
+			)
+		~x',
+		function($match) use ($shortName, $slug, $textDomain, $wpTablePrefix) {
+			return match (true) {
+				$match['keep'] !== null   => $match[0],
+				$match['domain'] !== null => $match['domain'] . $textDomain,
+				$match['db'] !== null     => $wpTablePrefix . $shortName,
+				$match['chunk'] !== null  => $match['chunk'] . $shortName,
+				$match['dash'] !== null   => $slug,
+				default                   => $shortName,
+			};
+		},
+		$text,
+		-1,
+		$count,
+		PREG_UNMATCHED_AS_NULL
+	);
+}
+
+/**
+ * Các file, thư mục cần đổi tên: [đường dẫn cũ => đường dẫn mới], con đứng trước cha.
+ */
+function getTemplateRenames(string $dir, callable $rename): array {
+	$renames = [];
+
+	foreach (scandir($dir) as $name) {
+		$path = $dir . '/' . $name;
+
+		if ($name === '.' || $name === '..' || $name === 'widen') {
+			continue;
+		}
+		if (is_dir($path)) {
+			$renames += getTemplateRenames($path, $rename);
+		}
+		if (($newName = $rename($name)) !== $name) {
+			$renames[$path] = $dir . '/' . $newName;
+		}
+	}
+
+	return $renames;
+}
+
 /*
  *
  */
@@ -100,7 +183,7 @@ $projectDirName = basename(dirname(__DIR__));
 echo yellow('Enter project name (Eg: My New Plugin): ');
 $projectName = readline();
 echo yellow('Enter project short name (Eg: mnp): ');
-$projectShortName = readline();
+$projectShortName = trim((string)readline());
 echo yellow('Enter project root namespace (Eg: MyNewPlugin): ');
 $rootNamespace = readline();
 echo yellow('Enter prefix for environment key (Eg: MNP_): ');
@@ -110,7 +193,6 @@ $textDomain = readline();
 
 $prefixDBTable     = $projectShortName . '_';
 $fullPrefixDBTable = $wpTablePrefix . $prefixDBTable;
-$prefixHelpers     = $projectShortName . '_';
 $time              = time();
 
 if (!$projectDirName || !$projectName || !$projectShortName || !$rootNamespace || !$prefixEnv || !$textDomain) {
@@ -118,6 +200,27 @@ if (!$projectDirName || !$projectName || !$projectShortName || !$rootNamespace |
 	echo '[ERROR] Missing some information. Please try again!';
 	echo "\n\n";
 	exit();
+}
+
+if ($shortNameError = validateShortName($projectShortName)) {
+	fwrite(STDERR, "\n" . red('[ERROR] ' . $shortNameError) . "\n\n");
+	exit(1);
+}
+
+$rename          = fn(string $text) => renameTemplate($text, $projectShortName, $textDomain, (string)$wpTablePrefix);
+$templateDirs    = ['app', 'bootstrap', 'config', 'database', 'public', 'resources', 'routes', 'tests'];
+$templateRenames = [];
+foreach ($templateDirs as $templateDir) {
+	if (is_dir(__DIR__ . '/../' . $templateDir)) {
+		$templateRenames += getTemplateRenames(__DIR__ . '/../' . $templateDir, $rename);
+	}
+}
+// Dừng trước khi sửa bất kỳ file nào nếu tên mới trùng một file có sẵn (vd: tên ngắn là "auth").
+foreach ($templateRenames as $newPath) {
+	if (file_exists($newPath)) {
+		fwrite(STDERR, "\n" . red('[ERROR] Project short name "' . $projectShortName . '" conflicts with an existing file: ' . basename($newPath)) . "\n\n");
+		exit(1);
+	}
 }
 
 /**
@@ -144,6 +247,57 @@ if (!copy($envExample, $envDestination)) {
 	exit(1);
 }
 fwrite(STDOUT, green("The .env file created successfully.\n"));
+
+/**
+ * Đổi tên của bản mẫu trong nội dung file, rồi đổi tên file và thư mục.
+ */
+$filePaths = array_map(fn($file) => __DIR__ . '/../' . $file, ['ArtisanHelpers.php', 'artisan', 'ide.json', 'package.json', 'mix-manifest.json']);
+foreach ($templateDirs as $templateDir) {
+	$filePaths = array_merge($filePaths, is_dir(__DIR__ . "/../$templateDir") ? getDirContents(__DIR__ . "/../$templateDir") : []);
+}
+foreach ($filePaths as $filePath) {
+	// Bỏ qua thư viện bên thứ ba và file không phải văn bản.
+	if (str_contains(str_replace('\\', '/', $filePath), '/public/widen/') || !preg_match('/\.(php|ts|js|mjs|json|css|scss)$|artisan$/', $filePath)) {
+		continue;
+	}
+
+	$content    = file_get_contents($filePath);
+	$newContent = $rename($content);
+
+	// Nhãn hiển thị: 'WPSP', 'WPSP Lite', 'WPSP Content'...
+	if (preg_match('#[\\\\/](app[\\\\/]WordPress|resources[\\\\/]views)[\\\\/]#', $filePath)) {
+		$newContent = preg_replace_callback(
+			'/([\'"]|ab-label">)WPSP(?: LITE| Lite)?(?=[ \'"<])(?! Framework)/',
+			fn($match) => $match[1] . addcslashes($projectName, ($match[1] === '"' ? '"' : "'") . '\\'),
+			$newContent
+		);
+	}
+
+	if ($newContent !== $content) {
+		file_put_contents($filePath, $newContent);
+	}
+}
+foreach ($templateRenames as $oldPath => $newPath) {
+	rename($oldPath, $newPath);
+}
+
+/**
+ * URL trang đăng nhập và xác thực email không chứa tên bản mẫu: thêm tên plugin để các plugin không tranh nhau.
+ */
+$slug        = str_replace('_', '-', $projectShortName);
+$authReplace = [
+	'/../routes/RewriteFrontPages.php'                => [
+		"->prefix('auth')"                          => "->prefix('$slug-auth')",
+		"Route::name('verification.')->group("      => "Route::name('verification.')->prefix('$slug-verification')->group(",
+	],
+	'/../app/Http/Controllers/ApisController.php'      => ["'/auth/login'" => "'/$slug-auth/login'"],
+	'/../resources/views/auth/login.blade.php'          => ['href="/auth/' => 'href="/' . $slug . '-auth/'],
+	'/../resources/views/auth/register.blade.php'       => ['href="/auth/' => 'href="/' . $slug . '-auth/'],
+	'/../resources/views/auth/reset-password.blade.php' => ['href="/auth/' => 'href="/' . $slug . '-auth/'],
+];
+foreach ($authReplace as $filePath => $replaces) {
+	file_put_contents(__DIR__ . $filePath, strtr(file_get_contents(__DIR__ . $filePath), $replaces));
+}
 
 /**
  * Replace files in root directory.
@@ -247,7 +401,6 @@ file_put_contents(__DIR__ . '/../main.php', $mainContent);
 
 // Replace in "ArtisanHelpers.php" file.
 $artisanHelperContent = file_get_contents(__DIR__ . '/../ArtisanHelpers.php');
-$artisanHelperContent = preg_replace('/wpsp_/', $projectShortName . '_', $artisanHelperContent);
 $artisanHelperContent = preg_replace('/WPSP_/', $prefixEnv, $artisanHelperContent);
 file_put_contents(__DIR__ . '/../ArtisanHelpers.php', $artisanHelperContent);
 
@@ -256,11 +409,6 @@ $composerContent = file_get_contents(__DIR__ . '/../composer.json');
 $composerContent = preg_replace('/autoloader-suffix": "(.+?)"/', 'autoloader-suffix": "_' . $projectShortName . '_' . $time . '"', $composerContent);
 $composerContent = preg_replace('/Helpers\.php/', $prefixEnv . 'Helpers_' . $time . '.php', $composerContent);
 file_put_contents(__DIR__ . '/../composer.json', $composerContent);
-
-// Replace in "ide.json" file.
-$ideContent = file_get_contents(__DIR__ . '/../ide.json');
-$ideContent = preg_replace('/wpsp_/iu', $prefixHelpers, $ideContent);
-file_put_contents(__DIR__ . '/../ide.json', $ideContent);
 
 // Replace in "scoper.inc.php" file.
 //$scoperContent = file_get_contents(__DIR__ . '/../scoper.inc.php');
@@ -274,43 +422,8 @@ file_put_contents(__DIR__ . '/../ide.json', $ideContent);
  * ---
  */
 
-// Replace in "app/Helpers/Helpers.php" file.
-$helperContent = file_get_contents(__DIR__ . '/../app/Helpers/Helpers.php');
-$helperContent = preg_replace('/wpsp_/', $prefixHelpers, $helperContent);
-file_put_contents(__DIR__ . '/../app/Helpers/Helpers.php', $helperContent);
-
-// Replace in Model files.
-$modelPaths = getDirContents(__DIR__ . '/../app/Models');
-foreach ($modelPaths as $modelPath) {
-	$modelContent = file_get_contents($modelPath);
-	$modelContent = preg_replace('/wpsp_\'/', $prefixDBTable . '\'', $modelContent);
-	$modelContent = preg_replace('/\'wp_wpsp\'/', '\'' . $wpTablePrefix . $projectShortName . '\'', $modelContent);
-	$modelContent = preg_replace('/\'wpsp\'/', '\'' . $projectShortName . '\'', $modelContent);
-	file_put_contents($modelPath, $modelContent);
-}
-
 // Rename "app/Helpers/Helpers.php" file.
 rename(__DIR__ . '/../app/Helpers/Helpers.php', __DIR__ . '/../app/Helpers/' . $prefixEnv . 'Helpers_' . $time . '.php');
-
-// Replace for all files in "AdminPages" folder.
-$tabUsersContent = file_get_contents(__DIR__ . '/../app/WordPress/AdminPages/wpsp/wpsp_tab_users.php');
-$tabUsersContent = preg_replace('/wpsp_view_inject/iu', $prefixHelpers . 'view_inject', $tabUsersContent);
-file_put_contents(__DIR__ . '/../app/WordPress/AdminPages/wpsp/wpsp_tab_users.php', $tabUsersContent);
-
-/**
- * ---
- * /config
- * ---
- */
-
-// Replace in config files.
-foreach (getDirContents(__DIR__ . '/../config') as $configPath) {
-	$configContent = file_get_contents($configPath);
-	$configContent = preg_replace('/wpsp_\'/', $prefixDBTable . '\'', $configContent);
-	$configContent = preg_replace('/\'wp_wpsp\'/', '\'' . $wpTablePrefix . $projectShortName . '\'', $configContent);
-	$configContent = preg_replace('/\'wpsp\'/', '\'' . $projectShortName . '\'', $configContent);
-	file_put_contents($configPath, $configContent);
-}
 
 /**
  * ---
@@ -337,6 +450,8 @@ $l10nContent = preg_replace('/\'x-domain\'=>\'(.+?)\'/', '\'x-domain\'=>\'' . $t
 file_put_contents(__DIR__ . '/../lang/wpsp-vi.l10n.php', $l10nContent);
 rename(__DIR__ . '/../lang/wpsp-vi.l10n.php', __DIR__ . '/../lang/' . $textDomain . '-vi.l10n.php');
 
+rename(__DIR__ . '/../lang/wpsp-vi.mo', __DIR__ . '/../lang/' . $textDomain . '-vi.mo');
+
 /**
  * ---
  * /public
@@ -348,67 +463,21 @@ $pluginContent = file_get_contents(__DIR__ . '/../public/plugin.json');
 $pluginContent = preg_replace('/name": "(.+?)"/', 'name": "' . $projectName . '"', $pluginContent);
 file_put_contents(__DIR__ . '/../public/plugin.json', $pluginContent);
 
-// Replace in "Database.min.js" file.
-$databaseMinContent = file_get_contents(__DIR__ . '/../public/ts/web/admin-pages/wpsp/Database.min.js');
-$databaseMinContent = preg_replace('/wpsp_/', $projectShortName . '_', $databaseMinContent);
-file_put_contents(__DIR__ . '/../public/ts/web/admin-pages/wpsp/Database.min.js', $databaseMinContent);
-
-// Replace in "admin.min.js" file.
-$adminMinContent = file_get_contents(__DIR__ . '/../public/ts/web/admin.min.js');
-$adminMinContent = preg_replace('/wpsp_/', $projectShortName . '_', $adminMinContent);
-$adminMinContent = preg_replace('/wpsp-admin/', $projectShortName . '-admin', $adminMinContent);
-$adminMinContent = preg_replace('/wpsp-autonumeric/', $projectShortName . '-autonumeric', $adminMinContent);
-file_put_contents(__DIR__ . '/../public/ts/web/admin.min.js', $adminMinContent);
-
 /**
  * ---
  * /resources
  * ---
  */
 
-// Replace in view files.
+// Replace root namespace in view files.
 $viewPaths = getDirContents(__DIR__ . '/../resources/views');
 foreach ($viewPaths as $viewPath) {
-	$viewContent = file_get_contents($viewPath);
-	$viewContent = preg_replace('/wpsp_trans/', $prefixHelpers . 'trans', $viewContent);
-	$viewContent = preg_replace('/wpsp_asset/', $prefixHelpers . 'asset', $viewContent);
-	$viewContent = preg_replace('/wpsp_route/', $prefixHelpers . 'route', $viewContent);
-	$viewContent = preg_replace('/wpsp_config/', $prefixHelpers . 'config', $viewContent);
-	$viewContent = preg_replace('/wpsp_resources_path/', $prefixHelpers . 'resources_path', $viewContent);
-	$viewContent = preg_replace('/wpsp_nonce_field/', $prefixHelpers . 'nonce_field', $viewContent);
-	$viewContent = preg_replace('/wpsp_localize/', $prefixHelpers . 'localize', $viewContent);
-	$viewContent = preg_replace('/WPSP\\\Funcs/', $rootNamespace . '\Funcs', $viewContent);
-	$viewContent = preg_replace('/wpsp-admin/', $projectShortName . '-admin', $viewContent);
-	file_put_contents($viewPath, $viewContent);
+	$viewContent    = file_get_contents($viewPath);
+	$newViewContent = preg_replace('/\bWPSP\\\/', $rootNamespace . '\\', $viewContent);
+	if ($newViewContent !== $viewContent) {
+		file_put_contents($viewPath, $newViewContent);
+	}
 }
-
-// Replace in "Database.ts" file.
-$databaseContent = file_get_contents(__DIR__ . '/../resources/ts/web/admin-pages/wpsp/Database.ts');
-$databaseContent = preg_replace('/wpsp_/', $projectShortName . '_', $databaseContent);
-file_put_contents(__DIR__ . '/../resources/ts/web/admin-pages/wpsp/Database.ts', $databaseContent);
-
-// Replace in "admin.ts" file.
-$adminTSContent = file_get_contents(__DIR__ . '/../resources/ts/web/admin.ts');
-$adminTSContent = preg_replace('/wpsp_/', $projectShortName . '_', $adminTSContent);
-$adminTSContent = preg_replace('/wpsp-admin/', $projectShortName . '-admin', $adminTSContent);
-$adminTSContent = preg_replace('/wpsp-autonumeric/', $projectShortName . '-autonumeric', $adminTSContent);
-file_put_contents(__DIR__ . '/../resources/ts/web/admin.ts', $adminTSContent);
-
-/**
- * ---
- * /routes
- * ---
- */
-
-// Replace in route "Ajaxs.php" file.
-$routeAjaxs = file_get_contents(__DIR__ . '/../routes/Ajaxs.php');
-$routeAjaxs = preg_replace('/wpsp_handle_database/', $projectShortName . '_handle_database', $routeAjaxs);
-file_put_contents(__DIR__ . '/../routes/Ajaxs.php', $routeAjaxs);
-
-// Replace in route "Actions.php" file.
-$routeActions = file_get_contents(__DIR__ . '/../routes/Actions.php');
-$routeActions = preg_replace('/wpsp_model_not_found/', $projectShortName . '_model_not_found', $routeActions);
-file_put_contents(__DIR__ . '/../routes/Actions.php', $routeActions);
 
 // Messages.
 echo "\n";

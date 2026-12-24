@@ -4,11 +4,11 @@
 ---
 Before creating your first **WPSP** project, make sure you have the following applications installed on your local computer:
 
-- PHP: **^8.2**
-- PHP CLI: **^8.2**
+- PHP: **^8.3**
+- PHP CLI: **^8.3**
 - Composer
 - Nodejs
-- A WordPress website running on version **6.1 or higher**
+- A WordPress website running on version **6.4 or higher**
 
 > [!CAUTION]
 > Please pay attention to whether the PHP version and PHP CLI running are suitable for the project WPSP will develop or not?!
