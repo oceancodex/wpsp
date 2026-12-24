@@ -104,10 +104,11 @@ class QueryException extends BaseException {
 					'data'    => null,
 					'errors'  => [
 						[
-							'type' => 'QueryException',
+							'type'  => 'QueryException',
+							'error' => $wpdb->last_error ?? null,
 						],
 					],
-					'message' => 'Đã xảy ra lỗi hệ thống. Vui lòng thử lại sau hoặc liên hệ quản trị viên.',
+					'message' => $this->getMessage(),
 				], 500);
 			}
 
