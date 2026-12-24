@@ -10,7 +10,7 @@ class nav_primary extends BaseNavigationLocation {
 	use InstancesTrait;
 
 	// Args.
-//	public $location    = 'nav_primary';
+//	public $location    = 'wpsp_nav_primary';
 	public $description = 'Navigation primary';
 
 	/*
@@ -18,7 +18,7 @@ class nav_primary extends BaseNavigationLocation {
 	 */
 
 	public function customProperties() {
-//		$this->location    = 'nav_primary';
+//		$this->location    = 'wpsp_nav_primary';
 //		$this->description = 'Primary navigation menu';
 	}
 

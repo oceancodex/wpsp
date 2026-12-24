@@ -11,7 +11,7 @@ class custom_column_view extends BasePostTypeColumn {
 
 	use InstancesTrait;
 
-//	public $column_name             = 'custom_column_view';
+//	public $column_name             = 'wpsp_custom_column_view';
 	public $column_title            = 'Custom column view';
 	public $column_add_priority     = 9999;
 	public $column_content_priority = 9999;

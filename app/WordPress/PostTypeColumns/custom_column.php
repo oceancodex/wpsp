@@ -10,7 +10,7 @@ class custom_column extends BasePostTypeColumn {
 
 	use InstancesTrait;
 
-//	public $column_name             = 'custom_column';
+//	public $column_name             = 'wpsp_custom_column';
 	public $column_title            = 'Custom column';
 	public $column_add_priority     = 9999;
 	public $column_content_priority = 9999;

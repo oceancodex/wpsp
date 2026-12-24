@@ -11,8 +11,8 @@ class widget_demo extends BaseWidget {
 
 	use InstancesTrait;
 
-//	public $id_base         = 'widget_demo';
-//	public $name            = 'widget_demo';
+//	public $id_base         = 'wpsp_widget_demo';
+//	public $name            = 'wpsp_widget_demo';
 //	public $widget_options  = [];
 //	public $control_options = [];
 
@@ -32,8 +32,8 @@ class widget_demo extends BaseWidget {
 	 * Tùy chỉnh các tham số.
 	 */
 	public function customProperties() {
-//		$this->id_base 	= 'widget_demo';
-//		$this->name 	= 'widget_demo';
+//		$this->id_base 	= 'wpsp_widget_demo';
+//		$this->name 	= 'wpsp_widget_demo';
 		$this->widget_options = [
 //			'classname'                   => 'widget_demo',
 			'description'                 => 'widget_demo - Description.',

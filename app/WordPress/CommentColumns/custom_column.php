@@ -10,7 +10,7 @@ class custom_column extends BaseCommentColumn {
 
 	use InstancesTrait;
 
-//	public $column_name             = 'custom_column';
+//	public $column_name             = 'wpsp_custom_column';
 	public $column_title            = 'Custom column';
 	public $column_add_priority     = 9999;
 	public $column_content_priority = 9999;
@@ -42,7 +42,7 @@ class custom_column extends BaseCommentColumn {
 
 		$orderby = $query->query_vars['orderby'] ?? null;
 
-		if ($orderby === 'custom_column') {
+		if ($orderby === $this->column_name) {
 			// Sort theo meta key.
 //			$query->query_vars['meta_key'] = 'icon';
 //			$query->query_vars['orderby'] = 'meta_value';

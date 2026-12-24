@@ -5,7 +5,7 @@
 @endsection
 
 @section('content')
-    @if(isset($requestParams['custom_user_meta_box-tab']) && $requestParams['custom_user_meta_box-tab'] == 'tab-2')
+    @if(isset($requestParams['wpsp_custom_user_meta_box-tab']) && $requestParams['wpsp_custom_user_meta_box-tab'] == 'tab-2')
         @include('user-meta-boxes.custom_user_meta_box.tab-2')
     @else
         @include('user-meta-boxes.custom_user_meta_box.tab-1')

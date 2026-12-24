@@ -15,8 +15,8 @@ class Widgets {
 	 */
 
 	public function widgets() {
-		Route::widget('widget_demo', [widget_demo::class]);
-		Route::widget('widget_demo_view', [widget_demo_view::class]);
+		Route::widget('wpsp_widget_demo', [widget_demo::class]);
+		Route::widget('wpsp_widget_demo_view', [widget_demo_view::class]);
 	}
 
 	/*

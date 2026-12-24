@@ -44,7 +44,7 @@ class RewriteFrontPages {
 //			Route::get('wpsp-rewrite/{slug}', [wpsp_rewrite::class, 'index']);
 			Route::get('wpsp-with-template\/?$', [wpsp_with_template::class, 'index']);
 		});
-		Route::name('rewrite-demo.')->prefix('rewrite-demo')->group(function() {
+		Route::name('rewrite-demo.')->prefix('wpsp-rewrite-demo')->group(function() {
 //			Route::get('\/([\S\s]*)\/([\S\s]*)', [rewrite_demo::class, 'index'])->name('index');
 //			Route::get('\/([\S\s]*)\/(?P<endpoint>[^\/]+)', [rewrite_demo::class, 'index'])->name('index');
 

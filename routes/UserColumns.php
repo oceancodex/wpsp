@@ -17,8 +17,8 @@ class UserColumns {
 
 	public function user_columns() {
 //		Route::name('wpsp_user_columns.')->prefix('wpsp-user-columns')->group(function() {
-			Route::column('custom_column', [custom_column::class, 'index']);
-			Route::column('custom_column_view', [custom_column_view::class, 'index']);
+			Route::column('wpsp_custom_column', [custom_column::class, 'index']);
+			Route::column('wpsp_custom_column_view', [custom_column_view::class, 'index']);
 //		});
 	}
 

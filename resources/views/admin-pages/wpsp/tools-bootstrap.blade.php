@@ -39,7 +39,7 @@
 
                     <div class="inside">
                         @php
-                            echo do_shortcode('[custom_shortcode]');
+                            echo do_shortcode('[wpsp_custom_shortcode]');
                         @endphp
                     </div>
 

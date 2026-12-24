@@ -16,8 +16,8 @@ class PostTypeColumns {
 	 */
 
 	public function post_type_columns() {
-		Route::column('custom_column', [custom_column::class, 'index']);
-		Route::column('custom_column_view', [custom_column_view::class, 'index']);
+		Route::column('wpsp_custom_column', [custom_column::class, 'index']);
+		Route::column('wpsp_custom_column_view', [custom_column_view::class, 'index']);
 	}
 
 	/*

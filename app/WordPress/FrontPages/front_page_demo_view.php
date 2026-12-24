@@ -11,7 +11,7 @@ class front_page_demo_view extends BaseFrontPage {
 
 	use InstancesTrait;
 
-//	public $path = 'front-page-demo-view';
+//	public $path = 'wpsp-front-page-demo-view';
 
 	/*
 	 *

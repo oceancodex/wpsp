@@ -18,7 +18,7 @@ class rewrite_front_page_content extends BaseShortcode {
 	 */
 
 	public function customProperties() {
-//		$this->shortcode = 'custom_shortcode';
+//		$this->shortcode = 'wpsp_custom_shortcode';
 	}
 
 	/*

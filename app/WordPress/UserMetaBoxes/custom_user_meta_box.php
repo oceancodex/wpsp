@@ -58,8 +58,8 @@ class custom_user_meta_box extends BaseUserMetaBox {
 			return false;
 		}
 
-		if (isset($_POST['phone'])) {
-			update_user_meta($user_id, 'phone', sanitize_text_field($_POST['phone']));
+		if (isset($_POST['wpsp_phone'])) {
+			update_user_meta($user_id, 'wpsp_phone', sanitize_text_field($_POST['wpsp_phone']));
 		}
 		return true;
 	}

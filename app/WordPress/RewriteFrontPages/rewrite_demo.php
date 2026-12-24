@@ -44,7 +44,7 @@ class rewrite_demo extends BaseRewriteFrontPage {
 
 	public function customProperties(TestService $testService) {
 //		echo '<pre style="background:white;z-index:9999;position:relative">'; print_r($testService->test()); echo '</pre>';
-//		$this->path = 'rewrite-demo-2\/([\S\s]*)\/([\S\s]*)\/?$';
+//		$this->path = 'wpsp-rewrite-demo-2\/([\S\s]*)\/([\S\s]*)\/?$';
 	}
 
 	/*
@@ -54,7 +54,7 @@ class rewrite_demo extends BaseRewriteFrontPage {
 	public function index(Request $request, TestService $testService, $group1 = null, $group2 = null, $endpoint = null, $queries = null, $slug = null) {
 		echo '<pre style="background: white; z-index: 9999; position: relative;">'; print_r('Auto fallback user resolver to WP User: ' . ($request->user()?->user_login ?: $request->user()?->email)); echo '</pre>';
 		echo '<pre style="background: white; z-index: 9999; position: relative;">'; print_r('Auto property: ' . $this->testService->subTestService->subTest()); echo '</pre>';
-		echo 'Shortcode [custom_shortcode]: ' . do_shortcode('[custom_shortcode]');
+		echo 'Shortcode [wpsp_custom_shortcode]: ' . do_shortcode('[wpsp_custom_shortcode]');
 		echo Funcs::route('RewriteFrontPages', 'rewrite-demo.index', ['endpoint' => 'abc', 'slug' => 'abc', 'queries' => 'a=b&c=d'], true, false);
 		echo '<pre style="background:white;z-index:9999;position:relative">'; print_r('Group 1: ' . $group1); echo '</pre>';
 		echo '<pre style="background:white;z-index:9999;position:relative">'; print_r('Group 2: ' . $group2); echo '</pre>';
@@ -83,7 +83,7 @@ class rewrite_demo extends BaseRewriteFrontPage {
 
 		echo 'Rewrite front page for path: ' . $this->path . '<br/><br/>';
 
-//		remove_shortcode('rewrite_front_page_content');
+//		remove_shortcode('wpsp_rewrite_front_page_content');
 //		echo Funcs::view('rewrite-front-pages.wpsp')->render();
 	}
 

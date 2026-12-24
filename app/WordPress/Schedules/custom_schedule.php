@@ -11,7 +11,7 @@ class custom_schedule extends BaseSchedule {
 	use InstancesTrait;
 
 //	public $hook     = 'custom_schedule';
-//	public $interval = 'everyMinute';
+//	public $interval = 'wpsp_every_minute';
 
 	/*
 	 *

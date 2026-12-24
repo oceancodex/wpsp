@@ -10,8 +10,8 @@ class widget_demo_view extends BaseWidget {
 
 	use InstancesTrait;
 
-	public $id_base         = 'widget_demo_view';
-	public $name            = 'widget_demo_view';
+	public $id_base         = 'wpsp_widget_demo_view';
+	public $name            = 'wpsp_widget_demo_view';
 	public $widget_options  = [];
 	public $control_options = [];
 
@@ -31,8 +31,8 @@ class widget_demo_view extends BaseWidget {
 	 * Tùy chỉnh các tham số.
 	 */
 	public function customProperties() {
-//		$this->id_base 	= 'widget_demo_view';
-//		$this->name 	= 'widget_demo_view';
+//		$this->id_base 	= 'wpsp_widget_demo_view';
+//		$this->name 	= 'wpsp_widget_demo_view';
 		$this->widget_options = [
 //			'classname'                   => 'widget_demo_view',
 			'description'                 => 'widget_demo_view - Description.',
