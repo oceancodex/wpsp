@@ -202,7 +202,7 @@ class wpsp_test_facades extends BaseAdminPage {
 		add_action('admin_footer', function() {
 			Funcs::notice('GET with force_init', 'success', true);
 		});
-//		echo '<div class="wrap"><h1>Admin page: "wpsp_test_facades"</h1></div>';
+		echo '<div class="wrap"><h1>Admin page: "wpsp_test_facades"</h1></div>';
 	}
 
 	public function store(Request $request) {}
