@@ -17,6 +17,9 @@
 					'button_id' => 'settings[logo]button',
 				])
 			</label>
+			@error('settings.logo')
+			<span class="text-danger mt-1 d-block" style="color: red;">{{ $message }}</span>
+			@enderror
 		</div>
 
         <div class="input-group mt-3">

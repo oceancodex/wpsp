@@ -22,7 +22,7 @@ class Apis {
 	public function apis() {
 		Route::namespace('wpsp')->prefix('wpsp')->version('v1')->group(function() {
 			Route::name('api-token.')->prefix('api-token')->group(function() {
-				Route::post('get', [ApisController::class, 'getApiToken'])->name('get'); // POST: không đưa mật khẩu lên URL (log server, lịch sử trình duyệt).
+				Route::post('get', [ApisController::class, 'getApiToken'])->middleware('throttle:10,1,wpsp-token')->name('get'); // POST: không đưa mật khẩu lên URL (log server, lịch sử trình duyệt).
 				Route::middleware([
 					'relation' => 'AND',
 					ApiTokenAuthentication::class,
@@ -34,7 +34,7 @@ class Apis {
 //				Route::middleware(AuthenticationMiddleware::class)->group(function() {
 					Route::post('test-keep-login', [ApisController::class, 'testKeepLogin'])->name('test-keep-login');
 //				});
-				Route::post('login', [ApisController::class, 'login'])->name('login');
+				Route::post('login', [ApisController::class, 'login'])->middleware('throttle:10,1,wpsp-login')->name('login');
 				Route::post('register', [ApisController::class, 'register'])->name('register');
 				Route::post('logout', [ApisController::class, 'logout'])->name('logout');
 				Route::post('forgot-password', [ApisController::class, 'forgotPassword'])->name('forgot_password');
