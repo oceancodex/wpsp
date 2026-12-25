@@ -15,6 +15,7 @@ use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
 use Spatie\Permission\Traits\HasRoles;
 use WPSP\App\Notifications\UsersPasswordResetLinkNotification;
+use WPSP\App\Notifications\UsersVerifyEmailNotification;
 use WPSP\App\Observers\UsersObserver;
 use WPSP\App\Widen\Traits\ModelsTrait;
 use WPSP\Funcs;
@@ -70,6 +71,13 @@ class UsersModel extends Authenticatable implements MustVerifyEmail {
 	 */
 	public function sendPasswordResetNotification($token) {
 		$this->notify(new UsersPasswordResetLinkNotification($token));
+	}
+
+	/**
+	 * Gửi email xác minh tài khoản (queue). Laravel gọi method này khi có event Registered.
+	 */
+	public function sendEmailVerificationNotification() {
+		$this->notify(new UsersVerifyEmailNotification());
 	}
 
 	/**
