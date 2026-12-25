@@ -7,6 +7,14 @@ if (!defined('DB_NAME')) {
 	$wpConfig = Funcs::instance()->_getWPConfig();
 }
 
+/**
+ * Tiền tố bảng của WordPress ($table_prefix trong wp-config.php), không phải site nào cũng dùng "wp_".
+ * - Dùng base_prefix thay vì prefix: trên multisite, prefix đổi theo từng site con (wp_2_), còn bảng users
+ *   và các bảng do migration của plugin tạo ra là dùng chung cho cả mạng.
+ * - Chạy artisan khi không nạp được WordPress: đọc từ wp-config.php.
+ */
+$wpTablePrefix = $GLOBALS['wpdb']->base_prefix ?? $wpConfig['table_prefix'] ?? 'wp_';
+
 return [
 
     /*
@@ -47,7 +55,7 @@ return [
 			'unix_socket'    => env('WPSP_DB_SOCKET', ''),
 //			'charset'        => defined('DB_CHARSET') ? DB_CHARSET : ($wpConfig['DB_CHARSET'] ?? env('WPSP_DB_CHARSET', 'utf8mb4')),
 //			'collation'      => defined('DB_COLLATE') ? DB_COLLATE : ($wpConfig['DB_COLLATE'] ?? env('WPSP_DB_COLLATE', 'utf8mb4_unicode_ci')),
-			'prefix'         => 'wp_',
+			'prefix'         => $wpTablePrefix,
 			'prefix_indexes' => true,
 			'strict'         => true,
 			'engine'         => null,
@@ -67,7 +75,7 @@ return [
 			'unix_socket'    => env('WPSP_DB_SOCKET', ''),
 //			'charset'        => defined('DB_CHARSET') ? DB_CHARSET : ($wpConfig['DB_CHARSET'] ?? env('WPSP_DB_CHARSET', 'utf8mb4')),
 //			'collation'      => defined('DB_COLLATE') ? DB_COLLATE : ($wpConfig['DB_COLLATE'] ?? env('WPSP_DB_COLLATE', 'utf8mb4_unicode_ci')),
-			'prefix'         => 'wp_wpsp_',
+			'prefix'         => $wpTablePrefix . 'wpsp_',
 			'prefix_indexes' => true,
 			'strict'         => true,
 			'engine'         => null,
@@ -80,7 +88,7 @@ return [
 			'driver'                  => 'sqlite',
 			'url'                     => env('WPSP_DB_URL'),
 			'database'                => env('WPSP_DB_DATABASE', Funcs::instance()->_getDatabasePath('database.sqlite')),
-			'prefix'                  => 'wp_wpsp_',
+			'prefix'                  => $wpTablePrefix . 'wpsp_',
 			'foreign_key_constraints' => env('WPSP_DB_FOREIGN_KEYS', true),
 			'busy_timeout'            => null,
 			'journal_mode'            => null,
@@ -99,7 +107,7 @@ return [
 			'unix_socket'    => env('WPSP_DB_SOCKET', ''),
 			'charset'        => env('WPSP_DB_CHARSET', 'utf8mb4'),
 			'collation'      => env('WPSP_DB_COLLATION', 'utf8mb4_unicode_ci'),
-			'prefix'         => 'wp_wpsp_',
+			'prefix'         => $wpTablePrefix . 'wpsp_',
 			'prefix_indexes' => true,
 			'strict'         => true,
 			'engine'         => null,
@@ -119,7 +127,7 @@ return [
 			'unix_socket'    => env('WPSP_DB_SOCKET', ''),
 			'charset'        => env('WPSP_DB_CHARSET', 'utf8mb4'),
 			'collation'      => env('WPSP_DB_COLLATION', 'utf8mb4_unicode_ci'),
-			'prefix'         => 'wp_wpsp_',
+			'prefix'         => $wpTablePrefix . 'wpsp_',
 			'prefix_indexes' => true,
 			'strict'         => true,
 			'engine'         => null,
@@ -137,7 +145,7 @@ return [
 			'username'       => env('WPSP_DB_USERNAME', 'root'),
 			'password'       => env('WPSP_DB_PASSWORD', ''),
 			'charset'        => env('WPSP_DB_CHARSET', 'utf8'),
-			'prefix'         => 'wp_wpsp_',
+			'prefix'         => $wpTablePrefix . 'wpsp_',
 			'prefix_indexes' => true,
 			'search_path'    => 'public',
 			'sslmode'        => env('WPSP_DB_SSLMODE', 'prefer'),
@@ -152,7 +160,7 @@ return [
 			'username'       => env('WPSP_DB_USERNAME', 'root'),
 			'password'       => env('WPSP_DB_PASSWORD', ''),
 			'charset'        => env('WPSP_DB_CHARSET', 'utf8'),
-			'prefix'         => 'wp_wpsp_',
+			'prefix'         => $wpTablePrefix . 'wpsp_',
 			'prefix_indexes' => true,
 //			'encrypt' => env('WPSP_DB_ENCRYPT', 'yes'),
 //			'trust_server_certificate' => env('WPSP_DB_TRUST_SERVER_CERTIFICATE', 'false'),

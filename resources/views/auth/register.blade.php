@@ -30,7 +30,7 @@
         <input type="submit" name="commit" value="Register" tabindex="5" class="lastInput" style="margin-bottom: 0;"/>
     </form>
     <div class="login-callout">
-        Have an account? <a href="/auth/login">Login</a>.
+        Have an account? <a href="{{ wpsp_route('RewriteFrontPages', 'auth.login', true) }}">Login</a>.
     </div>
 
     <div class="footer">

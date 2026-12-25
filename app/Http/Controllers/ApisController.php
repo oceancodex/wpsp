@@ -201,7 +201,8 @@ class ApisController extends BaseController {
 			$remember = $wpRestRequest->get_param('remember');
 			$redirect = $wpRestRequest->get_param('redirect_to') ? esc_url_raw($wpRestRequest->get_param('redirect_to')) : (wp_get_referer() ?? $this->request->getRequestUri());
 
-			if ($redirect == '/auth/login') {
+			// Tính cả thư mục cài WordPress (vd: "/blog/auth/login").
+			if ($redirect == wp_make_link_relative(home_url('/auth/login'))) {
 				$redirect = Funcs::route('AdminPages', 'wpsp.index', true);
 			}
 

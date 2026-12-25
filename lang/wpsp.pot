@@ -59,3 +59,51 @@ msgstr ""
 
 msgid "Test"
 msgstr ""
+
+msgid "Deactivate"
+msgstr ""
+
+msgid "Cancel"
+msgstr ""
+
+msgid "Why are you deactivating this plugin? (optional)"
+msgstr ""
+
+msgid "Write your reason or more details..."
+msgstr ""
+
+msgid "Plugin data"
+msgstr ""
+
+msgid "Keep the data"
+msgstr ""
+
+msgid "Delete all data when I delete the plugin"
+msgstr ""
+
+msgid "Settings, database tables and cache of this plugin will be permanently deleted when you click \"Delete\" on the Plugins page. Activating the plugin again cancels this choice."
+msgstr ""
+
+msgid "Your choice could not be saved. Please try again."
+msgstr ""
+
+msgid "Deactivate without saving"
+msgstr ""
+
+msgid "I only need to turn it off temporarily"
+msgstr ""
+
+msgid "The plugin does not work properly"
+msgstr ""
+
+msgid "It lacks a feature I need"
+msgstr ""
+
+msgid "I found a better plugin"
+msgstr ""
+
+msgid "I no longer need it"
+msgstr ""
+
+msgid "Other reason"
+msgstr ""

@@ -251,7 +251,7 @@ fwrite(STDOUT, green("The .env file created successfully.\n"));
 /**
  * Đổi tên của bản mẫu trong nội dung file, rồi đổi tên file và thư mục.
  */
-$filePaths = array_map(fn($file) => __DIR__ . '/../' . $file, ['ArtisanHelpers.php', 'artisan', 'ide.json', 'package.json', 'mix-manifest.json']);
+$filePaths = array_map(fn($file) => __DIR__ . '/../' . $file, ['ArtisanHelpers.php', 'uninstall.php', 'artisan', 'ide.json', 'package.json', 'mix-manifest.json']);
 foreach ($templateDirs as $templateDir) {
 	$filePaths = array_merge($filePaths, is_dir(__DIR__ . "/../$templateDir") ? getDirContents(__DIR__ . "/../$templateDir") : []);
 }
@@ -291,8 +291,6 @@ $authReplace = [
 		"Route::name('verification.')->group("      => "Route::name('verification.')->prefix('$slug-verification')->group(",
 	],
 	'/../app/Http/Controllers/ApisController.php'      => ["'/auth/login'" => "'/$slug-auth/login'"],
-	'/../resources/views/auth/login.blade.php'          => ['href="/auth/' => 'href="/' . $slug . '-auth/'],
-	'/../resources/views/auth/register.blade.php'       => ['href="/auth/' => 'href="/' . $slug . '-auth/'],
 	'/../resources/views/auth/reset-password.blade.php' => ['href="/auth/' => 'href="/' . $slug . '-auth/'],
 ];
 foreach ($authReplace as $filePath => $replaces) {

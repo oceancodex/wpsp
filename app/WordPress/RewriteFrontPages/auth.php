@@ -77,7 +77,7 @@ class auth extends BaseRewriteFrontPage {
 
 	public function verify(EmailVerificationRequest $request) {
 		$request->fulfill();
-		wp_redirect('/wp-admin');
+		wp_redirect(admin_url()); // Không ghi cứng "/wp-admin": sai khi WordPress nằm trong thư mục con.
 		exit;
 	}
 

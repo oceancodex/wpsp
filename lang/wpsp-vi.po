@@ -58,3 +58,51 @@ msgstr "Công cụ"
 #. Description of the plugin
 msgid "WPSP Framework - WordPress Starter Plugin"
 msgstr ""
+
+msgid "Deactivate"
+msgstr "Ngừng kích hoạt"
+
+msgid "Cancel"
+msgstr "Huỷ"
+
+msgid "Why are you deactivating this plugin? (optional)"
+msgstr "Vì sao bạn ngừng kích hoạt plugin này? (không bắt buộc)"
+
+msgid "Write your reason or more details..."
+msgstr "Viết lý do của bạn hoặc mô tả thêm..."
+
+msgid "Plugin data"
+msgstr "Dữ liệu của plugin"
+
+msgid "Keep the data"
+msgstr "Giữ lại dữ liệu"
+
+msgid "Delete all data when I delete the plugin"
+msgstr "Xoá toàn bộ dữ liệu khi tôi xoá plugin"
+
+msgid "Settings, database tables and cache of this plugin will be permanently deleted when you click \"Delete\" on the Plugins page. Activating the plugin again cancels this choice."
+msgstr "Cài đặt, bảng dữ liệu và cache của plugin này sẽ bị xoá vĩnh viễn khi bạn bấm \"Xoá\" ở trang Plugin. Kích hoạt lại plugin sẽ huỷ lựa chọn này."
+
+msgid "Your choice could not be saved. Please try again."
+msgstr "Không lưu được lựa chọn của bạn. Vui lòng thử lại."
+
+msgid "Deactivate without saving"
+msgstr "Ngừng kích hoạt mà không lưu"
+
+msgid "I only need to turn it off temporarily"
+msgstr "Tôi chỉ tạm tắt"
+
+msgid "The plugin does not work properly"
+msgstr "Plugin hoạt động không đúng"
+
+msgid "It lacks a feature I need"
+msgstr "Thiếu tính năng tôi cần"
+
+msgid "I found a better plugin"
+msgstr "Tôi tìm được plugin tốt hơn"
+
+msgid "I no longer need it"
+msgstr "Tôi không cần dùng nữa"
+
+msgid "Other reason"
+msgstr "Lý do khác"
