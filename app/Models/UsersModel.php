@@ -21,7 +21,7 @@ use WPSP\App\Widen\Traits\ModelsTrait;
 use WPSP\Funcs;
 
 #[ObservedBy([UsersObserver::class])]
-#[Fillable(['name', 'username', 'email', 'password', 'api_token'])]
+#[Fillable(['name', 'email', 'password', 'api_token'])]
 #[Hidden(['password', 'api_token', 'remember_token'])]
 class UsersModel extends Authenticatable implements MustVerifyEmail {
 
@@ -45,7 +45,7 @@ class UsersModel extends Authenticatable implements MustVerifyEmail {
 //	protected $dateFormat;
 //	protected $dispatchesEvents;
 //	protected $escapeWhenCastingToString;
-//	protected $fillable                     = ['name', 'username', 'email', 'password', 'api_token'];
+//	protected $fillable                     = ['name', 'email', 'password', 'api_token'];
 //	protected $forceDeleting;
 //	protected $guarded                      = [];
 //	protected $hidden                       = ['password', 'api_token', 'remember_token'];

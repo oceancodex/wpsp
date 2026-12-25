@@ -13,6 +13,7 @@ use WPSP\App\Widen\Support\Facades\Auth;
 use WPSP\App\Widen\Support\Facades\Event;
 use WPSP\App\Widen\Support\Facades\Password;
 use WPSP\App\Widen\Support\Facades\RateLimiter;
+use WPSP\App\Widen\Support\Facades\Validator;
 use WPSP\App\Widen\Traits\InstancesTrait;
 use WPSP\App\Http\Requests\UsersCreateRequest;
 use WPSP\App\Http\Requests\UsersUpdateRequest;
@@ -652,16 +653,16 @@ class ApisController extends BaseController {
 
 	public function validationParamsDirectTest(\WP_REST_Request $wpRestRequest, $path, $fullPath, $requestPath) {
 
-		// Sử dụng validation của class hiện tại.
-		$this->request->validate([
-		    'username' => 'required|string|max:255|unique:cm_users,username',
-			'email'    => 'required|email',
-		], $wpRestRequest->get_params());
+		// Validate trực tiếp dữ liệu của WP_REST_Request.
+		Validator::make($wpRestRequest->get_params(), [
+			'name'  => 'required|string|max:255|unique:users,name',
+			'email' => 'required|email',
+		])->validate();
 
-		// Sử dụng validation của $request.
+		// Hoặc sử dụng validation của $request (tham số thứ 2 của validate() là messages, không phải dữ liệu).
 //		$this->request->validate([
-//			'username' => 'required|string|max:255|unique:cm_users,username',
-//			'email'    => 'required|email',
+//			'name'  => 'required|string|max:255|unique:users,name',
+//			'email' => 'required|email',
 //		]);
 
 		wp_send_json([
