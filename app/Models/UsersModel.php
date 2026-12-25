@@ -24,7 +24,7 @@ use WPSP\Funcs;
 #[Hidden(['password', 'api_token', 'remember_token'])]
 class UsersModel extends Authenticatable implements MustVerifyEmail {
 
-	use ModelsTrait, Notifiable;
+	use HasFactory, ModelsTrait, Notifiable;
 //	use HasApiTokens;           			// Sử dụng: Laravel/sanctum và Gate/Policiy
 //	use LogsActivity;						// Sử dụng: Spatie/laravel-activitylog-v4
 //	use HasActivity;						// Sử dụng: Spatie/laravel-activitylog-v5

@@ -6,6 +6,13 @@ use WPSP\Funcs;
 
 trait ModelsTrait {
 
+	/** Luôn dùng database của chính plugin này, kể cả khi model được gọi ngoài route. */
+	public static function resolveConnection($connection = null) {
+		$app = Funcs::app();
+
+		return $app ? $app['db']->connection($connection) : parent::resolveConnection($connection);
+	}
+
 //	public function __construct($attributes = []) {
 //		parent::__construct($attributes);
 //		if (defined('WPSP_PLUGIN_START')) {

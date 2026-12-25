@@ -4,9 +4,9 @@ namespace WPSP\App\Widen\Support\Facades;
 
 use WPSP\App\Widen\Traits\InstancesTrait;
 use WPSP\Funcs;
-use WPSPCORE\App\Support\Facades\Schema as SchemaCore;
+use WPSPCORE\App\Support\Facades\URL as URLCore;
 
-class URL extends SchemaCore {
+class URL extends URLCore {
 
 	use InstancesTrait;
 
