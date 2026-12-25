@@ -24,7 +24,7 @@ class PagesController extends BaseController {
 	}
 
 	public function demo($param) {
-//		return $param;
+		return $param;
 	}
 
 	public function save_post($post_id, TestService $testService, $post, $update, Request $request) {
