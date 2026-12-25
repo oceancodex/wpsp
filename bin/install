@@ -310,6 +310,7 @@ $filePaths = [
 	'/../WPSP.php',
 	'/../composer.json',
 	'/../ide.json',
+	'/../phpunit.xml',
 	'/../bootstrap/app.php',
 	'/../bootstrap/plugin.php',
 	'/../bootstrap/providers.php',
