@@ -155,6 +155,12 @@ class WPSP extends \WPSPCORE\WPSP {
 				return false;
 			}
 
+			// Chỉ ném lỗi cho code của chính plugin này, còn lại (plugin khác, WordPress, vendor) để PHP/WordPress xử lý.
+			$pluginPath = str_replace('\\', '/', __DIR__) . '/';
+			if (!str_starts_with($normalizedFile, $pluginPath) || str_contains($normalizedFile, '/vendor/')) {
+				return false;
+			}
+
 			throw new \ErrorException($message, 0, $severity, $file, $line);
 		});
 

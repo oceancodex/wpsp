@@ -43,19 +43,22 @@ class LaravelDebugbar extends BaseIntegration {
 					&& !defined('REST_REQUEST')
 					&& $this->canViewDebugbar()
 				) {
-					$app = Funcs::app();
-					$debugbar = $app->make('debugbar');
-					if ($debugbar) {
-						$wpspRouteCollector = $app->make(WPSPRouteCollector::class, ['routeManagerInstance' => RouteManager::instance()]);
+					// Lúc shutdown, Laravel có thể đang trỏ sang plugin WPSP nạp sau cùng → chạy trong đúng ngữ cảnh plugin này.
+					Funcs::withContext(function() {
+						$app = Funcs::app();
+						$debugbar = $app->make('debugbar');
+						if ($debugbar) {
+							$wpspRouteCollector = $app->make(WPSPRouteCollector::class, ['routeManagerInstance' => RouteManager::instance()]);
 
-						$debugbar->addCollector($wpspRouteCollector);
+							$debugbar->addCollector($wpspRouteCollector);
 
-						$debugbarJsHeader = $debugbar->getJavascriptRenderer()->renderHead();
-						$debugbarJsFooter = $debugbar->getJavascriptRenderer()->render();
+							$debugbarJsHeader = $debugbar->getJavascriptRenderer()->renderHead();
+							$debugbarJsFooter = $debugbar->getJavascriptRenderer()->render();
 
-						echo $debugbarJsHeader;
-						echo $debugbarJsFooter;
-					}
+							echo $debugbarJsHeader;
+							echo $debugbarJsFooter;
+						}
+					});
 				}
 			}, PHP_INT_MAX);
 		}
