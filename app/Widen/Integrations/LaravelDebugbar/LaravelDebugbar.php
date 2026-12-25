@@ -42,26 +42,45 @@ class LaravelDebugbar extends BaseIntegration {
 					&& !wp_is_serving_rest_request()
 					&& !defined('REST_REQUEST')
 					&& $this->canViewDebugbar()
+					&& $this->isHtmlResponse()
 				) {
 					// Lúc shutdown, Laravel có thể đang trỏ sang plugin WPSP nạp sau cùng → chạy trong đúng ngữ cảnh plugin này.
-					Funcs::withContext(function() {
-						$app = Funcs::app();
-						$debugbar = $app->make('debugbar');
-						if ($debugbar) {
-							$wpspRouteCollector = $app->make(WPSPRouteCollector::class, ['routeManagerInstance' => RouteManager::instance()]);
+					try {
+						Funcs::withContext(function() {
+							$app = Funcs::app();
+							$debugbar = $app->make('debugbar');
+							if ($debugbar) {
+								$wpspRouteCollector = $app->make(WPSPRouteCollector::class, ['routeManagerInstance' => RouteManager::instance()]);
 
-							$debugbar->addCollector($wpspRouteCollector);
+								$debugbar->addCollector($wpspRouteCollector);
 
-							$debugbarJsHeader = $debugbar->getJavascriptRenderer()->renderHead();
-							$debugbarJsFooter = $debugbar->getJavascriptRenderer()->render();
+								$debugbarJsHeader = $debugbar->getJavascriptRenderer()->renderHead();
+								$debugbarJsFooter = $debugbar->getJavascriptRenderer()->render();
 
-							echo $debugbarJsHeader;
-							echo $debugbarJsFooter;
-						}
-					});
+								echo $debugbarJsHeader;
+								echo $debugbarJsFooter;
+							}
+						});
+					}
+					catch (\Throwable $e) {
+						// Debugbar chỉ là công cụ gỡ lỗi: hỏng thì ghi log, không được làm hỏng trang.
+						error_log('[WPSP Debugbar] ' . $e->getMessage());
+					}
 				}
 			}, PHP_INT_MAX);
 		}
+	}
+
+	/**
+	 * Feed, sitemap, robots.txt, tệp tải về... không phải HTML → chèn Debugbar vào sẽ làm hỏng nội dung.
+	 */
+	public function isHtmlResponse(): bool {
+		foreach (headers_list() as $header) {
+			if (preg_match('#^content-type:(?!\s*text/html)#i', $header)) return false;
+			if (preg_match('#^content-disposition:\s*attachment#i', $header)) return false;
+		}
+
+		return true;
 	}
 
 	/**

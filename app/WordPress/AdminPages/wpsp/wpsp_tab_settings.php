@@ -178,7 +178,10 @@ class wpsp_tab_settings extends BaseAdminPage {
 				'inputsdiv' => [
 					'title' => 'Settings',
 					'view'  => Funcs::viewDetect('admin-pages.wpsp.settings.inputs'),
-					'data'  => ['settings' => $settings],
+					'data'  => [
+						'settings' => $settings,
+						'test'     => SettingsModel::query()->where('key', 'test')->value('value'),
+					],
 				],
 				'testhiddendiv' => [
 					'title' => 'Test hidden',
@@ -277,7 +280,8 @@ class wpsp_tab_settings extends BaseAdminPage {
 				]);
 			}
 
-			return redirect()->back()->with(['updated' => true])->withInput()->send();
+			redirect()->back()->with(['updated' => true])->withInput()->send();
+			exit;
 
 //			wp_redirect(Funcs::route('AdminPages', 'wpsp.settings.index', ['updated' => true], true));
 //		}
