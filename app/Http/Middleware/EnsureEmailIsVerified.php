@@ -10,33 +10,40 @@ use WPSP\Funcs;
 class EnsureEmailIsVerified {
 
 	/**
-	 * Handle an incoming request.
+	 * Chỉ cho user đã xác thực email đi tiếp. Chưa xác thực → chuyển tới trang thông báo (hoặc JSON 403).
 	 */
 	public function handle($request, Closure $next, $args = []) {
-		$requestPath = ltrim($request->getRequestUri(), '/\\');
+		$user = $request->user();
 
-		/**
-		 * Kiểm tra xem request hiện tại có khớp với path đã được đăng ký trong route hay không.\
-		 * Các route sẽ luôn được đăng ký và hoạt động.\
-		 * Ví dụ với AdminPages thì route sẽ luôn được đăng ký.\
-		 * Nếu không kiểm tra path thì sẽ luôn bị redirect về trang login với bất cứ request nào.
-		 */
-		if (
-			(is_admin() && @preg_match('/page=' . Funcs::instance()->_regexPath($args['route']->path) . '$/iu', $requestPath))
-			|| @preg_match('/^' . Funcs::instance()->_regexPath($args['route']->path) . '$/iu', $requestPath)
-		) {
-			if (!$request->user() || ($request->user() instanceof MustVerifyEmail && !$request->user()->hasVerifiedEmail())) {
-				if (Funcs::wantsJson()) {
-					wp_send_json(Funcs::response(false, null, 'Your email address is not verified.'), 403);
-				}
-				else {
-					Redirect::to(Funcs::route('RewriteFrontPages', 'verification.notice'))->send();
-					exit;
-				}
-			}
+		if ($user && (!$user instanceof MustVerifyEmail || $user->hasVerifiedEmail())) {
+			return $next($request);
 		}
 
-		return $next($request);
+		/**
+		 * Middleware có thể chạy cả khi URL hiện tại không phải route này (menu admin, shortcode...),
+		 * nên chỉ chuyển hướng khi đúng route. Không khớp vẫn trả false (chặn), không bao giờ cho qua khi chưa xác thực.
+		 */
+		if (!$this->isCurrentRoute($request, (array)$args)) {
+			return false;
+		}
+
+		if (Funcs::wantsJson()) {
+			wp_send_json(Funcs::response(false, null, 'Your email address is not verified.'), 403);
+		}
+
+		Redirect::to(Funcs::route('RewriteFrontPages', 'verification.notice'))->send();
+		exit;
+	}
+
+	protected function isCurrentRoute($request, array $args): bool {
+		// REST API: so với route WordPress đang phục vụ, vì URL còn có "wp-json/{namespace}/{version}" hoặc "?rest_route=".
+		if (isset($args['wpRestRequest'])) {
+			return untrailingslashit($args['wpRestRequest']->get_route()) === untrailingslashit($GLOBALS['wp']->query_vars['rest_route'] ?? '');
+		}
+
+		$fullPath = $args['route']->fullPath ?? null;
+
+		return $fullPath && Funcs::instance()->_matchRoutePath($fullPath, $request->getRequestUri(), is_admin());
 	}
 
 }

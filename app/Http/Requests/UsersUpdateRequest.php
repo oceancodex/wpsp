@@ -5,6 +5,7 @@ namespace WPSP\App\Http\Requests;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use WPSP\App\Exceptions\InvalidDataException;
 use WPSP\Funcs;
 
@@ -135,17 +136,12 @@ class UsersUpdateRequest extends FormRequest {
 		redirect()->back()->withErrors($validator)->withInput()->setContent(null)->send();
 		exit;
 
-		$errors    = $validator->errors()->all();
-		$errorList = '<ul>';
-		foreach ($errors as $error) {
-			$errorList .= '<li>' . esc_html($error) . '</li>';
-		}
-		$errorList .= '</ul>';
-
 		// Nếu là Rest API thì cần phải chuyển header content type sang HTML.
 		header('Content-Type: text/html; charset=utf-8');
 
-		throw new InvalidDataException($errorList);
+		// Kèm lỗi validate gốc: InvalidDataException tự tạo danh sách lỗi. Không truyền sẵn HTML, vì HTML sẽ bị mã hóa thành chữ.
+		$e = new ValidationException($validator);
+		throw new InvalidDataException($e->getMessage(), 422, $e);
 
 //		parent::failedValidation($validator);
 	}
