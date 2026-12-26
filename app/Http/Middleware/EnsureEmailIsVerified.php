@@ -26,7 +26,7 @@ class EnsureEmailIsVerified {
 			|| @preg_match('/^' . Funcs::instance()->_regexPath($args['route']->path) . '$/iu', $requestPath)
 		) {
 			if (!$request->user() || ($request->user() instanceof MustVerifyEmail && !$request->user()->hasVerifiedEmail())) {
-				if ($request->expectsJson()) {
+				if (Funcs::wantsJson()) {
 					wp_send_json(Funcs::response(false, null, 'Your email address is not verified.'), 403);
 				}
 				else {

@@ -5,6 +5,7 @@ namespace WPSP\App\Http\Requests;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Http\FormRequest;
 use WPSP\App\Exceptions\InvalidDataException;
+use WPSP\Funcs;
 
 class UsersCreateRequest extends FormRequest {
 
@@ -104,7 +105,7 @@ class UsersCreateRequest extends FormRequest {
 	 * Tùy chỉnh cách phản hồi khi validate không thành công.
 	 */
 	public function failedValidation($validator) {
-		if ($this->expectsJson()) {
+		if (Funcs::wantsJson()) {
 			wp_send_json([
 				'success' => false,
 				'errors'  => $validator->errors()->messages(),

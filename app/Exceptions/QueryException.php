@@ -97,7 +97,7 @@ class QueryException extends BaseException {
 				], 500);
 			}
 
-			// Production mode.
+			// Production mode: không trả lỗi database cho client (chi tiết ghi trong report()).
 			else {
 				wp_send_json([
 					'success' => false,
@@ -105,10 +105,11 @@ class QueryException extends BaseException {
 					'errors'  => [
 						[
 							'type'  => 'QueryException',
-							'error' => $wpdb->last_error ?? null,
+//							'error' => $wpdb->last_error ?? null,
 						],
 					],
-					'message' => $this->getMessage(),
+//					'message' => $this->getMessage(),
+					'message' => 'Đã xảy ra lỗi hệ thống. Vui lòng thử lại sau hoặc liên hệ quản trị viên.',
 				], 500);
 			}
 
