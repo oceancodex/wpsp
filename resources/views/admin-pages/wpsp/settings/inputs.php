@@ -28,7 +28,7 @@ if (!function_exists('wpsp_get_error')) {
 
 // Chuẩn bị dữ liệu cho repeater items
 $repeaterItems = $settings['repeater_demo'] ?? [[]];
-$noImageUrl = wpsp_lite_asset('widen/media/images/no-image.jpg');
+$noImageUrl = wpsp_asset('widen/media/images/no-image.jpg');
 ?>
 
 <div id="<?php echo htmlspecialchars($id, ENT_QUOTES, 'UTF-8'); ?>"
@@ -69,7 +69,7 @@ $noImageUrl = wpsp_lite_asset('widen/media/images/no-image.jpg');
 				$media_url_val = wpsp_get_value('settings.logo', $settings['logo'] ?? '');
 				$media_attachment_val = wpsp_get_value('settings.logo_attachment_id', $settings['logo_attachment_id'] ?? '');
 				?>
-				<div class="wpsp-lite-admin-media-upload mt-1" data-no_image_url="<?php echo htmlspecialchars($noImageUrl, ENT_QUOTES, 'UTF-8'); ?>">
+				<div class="wpsp-admin-media-upload mt-1" data-no_image_url="<?php echo htmlspecialchars($noImageUrl, ENT_QUOTES, 'UTF-8'); ?>">
 					<img class="preview-image d-block mb-2 border" style="max-width:118px;" alt="" src="<?php echo htmlspecialchars($media_url_val ?: $noImageUrl, ENT_QUOTES, 'UTF-8'); ?>"/>
 					<div class="hiddenx mb-2">
 						<input type="text"
@@ -136,11 +136,11 @@ $noImageUrl = wpsp_lite_asset('widen/media/images/no-image.jpg');
 		<!-- Expiry Date -->
 		<div class="input-group mt-3">
 			<label for="settings[expiry_date]">
-				<?php echo wpsp_lite_trans('Expiry date', null, true); ?>:
+				<?php echo wpsp_trans('Expiry date', null, true); ?>:
 				<input type="text"
 					   id="settings[expiry_date]"
 					   name="settings[expiry_date]"
-					   class="w-100 mt-1 wpsp-lite-admin-date-picker"
+					   class="w-100 mt-1 wpsp-admin-date-picker"
 					   value="<?php echo htmlspecialchars(wpsp_get_value('settings.expiry_date', $settings['expiry_date'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>"/>
 			</label>
 		</div>
@@ -249,7 +249,7 @@ $noImageUrl = wpsp_lite_asset('widen/media/images/no-image.jpg');
 										   id="repeater_demo[0][unit_price]"
 										   type="text"
 										   step="0.01"
-										   class="wpsp-lite-autonumeric w-100 text-end"
+										   class="wpsp-autonumeric w-100 text-end"
 										   data-repeater_value="0"
 										   value="<?php echo htmlspecialchars($item['unit_price'] ?? 0, ENT_QUOTES, 'UTF-8'); ?>"
 										   placeholder="Đơn giá"/>
@@ -266,7 +266,7 @@ $noImageUrl = wpsp_lite_asset('widen/media/images/no-image.jpg');
 								<input id="repeater_demo[0][issue_date]"
 									   name="repeater_demo[0][issue_date]"
 									   type="text"
-									   class="wpsp-lite-admin-date-picker w-100"
+									   class="wpsp-admin-date-picker w-100"
 									   value="<?php echo htmlspecialchars($item['issue_date'] ?? '', ENT_QUOTES, 'UTF-8'); ?>"
 									   placeholder="Thời gian"/>
 							</div>

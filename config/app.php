@@ -68,7 +68,8 @@ return [
     |
     */
 
-	'url' => env('WPSP_APP_URL', function_exists('home_url') ? home_url() : 'https://localhost'),
+	// Để trống WPSP_APP_URL thì lấy địa chỉ của site WordPress đang cài plugin.
+	'url' => env('WPSP_APP_URL') ?: (function_exists('home_url') ? home_url() : 'https://localhost'),
 
 	/*
 	|--------------------------------------------------------------------------
@@ -76,7 +77,11 @@ return [
 	|--------------------------------------------------------------------------
 	*/
 
-	'asset_url' => defined('WPSP_ORIGINAL_START') ? env('WPSP_ASSET_ORIGINAL_URL') : env('WPSP_ASSET_URL'),
+	// Để trống WPSP_ASSET_URL thì asset(), mix(), @vite... tự lấy đúng địa chỉ thư mục public/ của plugin,
+	// kể cả khi WordPress nằm trong thư mục con hoặc đổi thư mục wp-content.
+	'asset_url' => defined('WPSP_ORIGINAL_START')
+		? env('WPSP_ASSET_ORIGINAL_URL')
+		: (env('WPSP_ASSET_URL') ?: (function_exists('plugin_dir_url') ? \WPSP\Funcs::instance()->_getPublicUrl() : null)),
 
     /*
     |--------------------------------------------------------------------------

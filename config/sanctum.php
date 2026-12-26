@@ -1,6 +1,6 @@
 <?php
 
-$appUrl         = env('WPSP_APP_URL');
+$appUrl         = env('WPSP_APP_URL') ?: (function_exists('home_url') ? home_url() : null);
 $host           = $appUrl ? parse_url($appUrl, PHP_URL_HOST) : null;
 $port           = $appUrl ? parse_url($appUrl, PHP_URL_PORT) : null;
 $appDomain      = $host ? $host . ($port ? ':' . $port : '') : '';

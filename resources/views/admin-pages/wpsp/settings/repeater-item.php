@@ -22,7 +22,7 @@
 			       id="repeater_demo[0][unit_price]"
 			       type="text"
 			       step="0.01"
-			       class="wpsp-lite-autonumeric w-100 text-end"
+			       class="wpsp-autonumeric w-100 text-end"
 			       data-repeater_value="0"
 			       value="<?php echo esc_attr($item['unit_price'] ?? 0); ?>"
 			       placeholder="Đơn giá"/>
@@ -41,7 +41,7 @@
 		<input id="repeater_demo[0][issue_date]"
 		       name="repeater_demo[0][issue_date]"
 		       type="text"
-		       class="wpsp-lite-admin-date-picker w-100"
+		       class="wpsp-admin-date-picker w-100"
 		       value="<?php echo esc_attr($item['issue_date'] ?? null); ?>"
 		       placeholder="Thời gian"/>
 	</div>

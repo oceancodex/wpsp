@@ -1,10 +1,10 @@
 <?php
 /**
  * @var \WPSPCORELITE\App\View\View $this
- * @var \WPSPLITE\App\WordPress\ListTables\Users|null $table
+ * @var \WPSP\App\WordPress\ListTables\Users|null $table
  */
 $this->extends('admin-pages.layout');
-$this->section('title', wpsp_lite_trans('Users', null, true));
+$this->section('title', wpsp_trans('Users', null, true));
 ?>
 
 <?php $this->section('content'); ?>

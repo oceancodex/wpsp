@@ -4,6 +4,10 @@ namespace WPSP\App\WordPress\Customizers\customize_demo\Controls;
 
 use WPSP\Funcs;
 
+// WordPress chỉ nạp lớp cha này trong màn hình Customizer. Bỏ qua khi chưa có, để những package quét
+// mọi lớp trong app/ (vd: spatie/laravel-event-sourcing) không làm sập site.
+if (!class_exists('\WP_Customize_Control')) return;
+
 class ExampleControl extends \WP_Customize_Control {
 
 	/*public function render_content() {

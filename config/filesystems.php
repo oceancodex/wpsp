@@ -42,7 +42,11 @@ return [
         'public' => [
             'driver'     => 'local',
             'root'       => Funcs::instance()->_getStoragePath('app/public'),
-            'url'        => rtrim(env('WPSP_APP_URL', 'http://localhost'), '/') . '/storage',
+            // storage:link tạo liên kết trong public/ của plugin, không phải ở gốc tên miền của WordPress.
+            // Không có WordPress (chạy từ public/index.php, PHPUnit) thì dùng địa chỉ trong .env.
+            'url'        => (!defined('WPSP_ORIGINAL_START') && function_exists('plugin_dir_url')
+                ? Funcs::instance()->_getPublicUrl()
+                : rtrim(env('WPSP_APP_URL_FROM_PUBLIC') ?: env('WPSP_APP_URL', 'http://localhost'), '/')) . '/storage',
             'visibility' => 'public',
             'throw'      => false,
             'report'	 => false,
