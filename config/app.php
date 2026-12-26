@@ -167,4 +167,18 @@ return [
 
 	'package_routes' => [],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Package Translations
+    |--------------------------------------------------------------------------
+    |
+    | Laravel packages call __('...', ['name' => 'value']), but inside WordPress
+    | that function belongs to WordPress and fails when it receives an array.
+    | Enable this for packages such as Filament or Laravel Permission: their
+    | __() calls will use Laravel translations. WordPress is not affected.
+    |
+    */
+
+	'package_translations' => env('WPSP_PACKAGE_TRANSLATIONS', false),
+
 ];

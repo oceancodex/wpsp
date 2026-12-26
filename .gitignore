@@ -97,6 +97,7 @@ fabric.properties
 .phpstorm.meta.php
 .wpsp-routes.json
 .env
+.phpunit.result.cache
 bootstrap/cache/*
 bootstrap/ssr
 composer.lock

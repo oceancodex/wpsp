@@ -63,6 +63,15 @@ That's it, you've completed setting up a new plugin project based on WPSP.
 
 Go to the Plugins menu in `/wp-admin` to activate your: `My New Plugin` plugin.
 
+### Use Laravel packages
+
+Most Laravel packages work after `composer require`. Some of them need one more step:
+
+- **Packages with their own URLs** (Livewire, Telescope, MCP...): add the URL patterns to `package_routes` in `config/app.php`.
+- **Packages that translate their messages in PHP** (Filament, Laravel Permission...): set `PACKAGE_TRANSLATIONS=true` (with your environment prefix, e.g. `MNP_PACKAGE_TRANSLATIONS=true`) in `.env`. Inside WordPress, `__()` belongs to WordPress and fails when a package passes an array to it. In your own code, keep using `Funcs::trans()`. The list is rebuilt whenever Composer changes the packages; you can also run `php artisan package:translations`.
+- **Installers** (`fortify:install`, `telescope:install`...): the published files are moved from the `App\` namespace to your plugin's namespace automatically. Check the class names they use, e.g. the user model is `UsersModel`, not `User`. If a published config reads `env('DB_CONNECTION')` (Telescope), change it to your plugin's variable, e.g. `env('MNP_DB_CONNECTION')`.
+- **`nwidart/laravel-modules`:** generated controllers extend `App\Http\Controllers\Controller`, which a WPSP plugin does not have. Create your own base `Controller` class and customize the module stubs to use it.
+
 ### Protect private files
 
 The plugin folder contains files that must not be downloadable, such as `.env` and `storage/logs`.

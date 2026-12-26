@@ -46,7 +46,11 @@ return [
 			'username' => env('WPSP_MAIL_USERNAME'),
 			'password' => env('WPSP_MAIL_PASSWORD'),
 			'timeout' => null,
-			'local_domain' => env('WPSP_MAIL_EHLO_DOMAIN', parse_url((string) env('WPSP_APP_URL', 'http://localhost'), PHP_URL_HOST)),
+			// Để trống WPSP_APP_URL thì lấy tên miền của site WordPress. Không có WordPress (PHPUnit, public/index.php) thì là localhost.
+			'local_domain' => env('WPSP_MAIL_EHLO_DOMAIN') ?: parse_url(
+				env('WPSP_APP_URL') ?: (function_exists('home_url') ? home_url() : 'http://localhost'),
+				PHP_URL_HOST
+			),
 		],
 
 		'ses' => [

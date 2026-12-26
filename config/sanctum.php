@@ -19,10 +19,9 @@ return [
 	|
 	*/
 
-	'stateful' => explode(',', env(
-		'WPSP_SANCTUM_STATEFUL_DOMAINS',
-		rtrim($defaultDomains . ($appDomain ? ',' . $appDomain : ''), ',')
-	)),
+	// Dòng WPSP_SANCTUM_STATEFUL_DOMAINS= để trống trong .env cũng dùng danh sách mặc định, nếu không đăng nhập bằng cookie sẽ không chạy.
+	'stateful' => explode(',', env('WPSP_SANCTUM_STATEFUL_DOMAINS')
+		?: rtrim($defaultDomains . ($appDomain ? ',' . $appDomain : ''), ',')),
 
 	/*
 	|--------------------------------------------------------------------------

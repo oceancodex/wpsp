@@ -41,6 +41,8 @@ class LaravelDebugbar extends BaseIntegration {
 					&& !wp_doing_cron()
 					&& !wp_is_serving_rest_request()
 					&& !defined('REST_REQUEST')
+					// Form của Debugbar có ô tên "method", làm hỏng JavaScript xem trước của Customizer.
+					&& !is_customize_preview()
 					&& $this->canViewDebugbar()
 					&& $this->isHtmlResponse()
 				) {
