@@ -131,16 +131,16 @@ class ORMMappingException extends BaseException {
 
 	/**
 	 * Report exception to log
+	 *
+	 * Luôn ghi log: khi tắt debug, trang lỗi 500 không nêu nguyên nhân.
 	 */
 	public function report() {
-		if (Funcs::isDebug()) {
-			error_log(sprintf(
-				'[ORMMappingException] %s in %s:%s',
-				$this->getMessage(),
-				$this->getFile(),
-				$this->getLine()
-			));
-		}
+		error_log(sprintf(
+			'[ORMMappingException] %s in %s:%s',
+			$this->getMessage(),
+			$this->getFile(),
+			$this->getLine()
+		));
 	}
 
 }

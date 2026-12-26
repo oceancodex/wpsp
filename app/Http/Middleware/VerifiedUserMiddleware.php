@@ -7,6 +7,9 @@ use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 use WPSP\Funcs;
 
+/**
+ * Giống EnsureEmailIsVerified nhưng báo lỗi 403 kèm liên kết gửi lại email, thay vì chuyển trang.
+ */
 class VerifiedUserMiddleware {
 
 	/**
@@ -15,34 +18,14 @@ class VerifiedUserMiddleware {
 	 * @param \Closure(\Illuminate\Http\Request): (\Symfony\Component\HttpFoundation\Response) $next
 	 */
 	public function handle(Request $request, Closure $next, $args = []): Response {
-		$requestPath = ltrim($request->getRequestUri(), '/\\');
-
-		/**
-		 * Kiểm tra xem request hiện tại có khớp với path đã được đăng ký trong route hay không.\
-		 * Các route sẽ luôn được đăng ký và hoạt động.\
-		 * Ví dụ với AdminPages thì route sẽ luôn được đăng ký.\
-		 * Nếu không kiểm tra path thì sẽ luôn bị redirect về trang login với bất cứ request nào.
-		 */
-		if (
-			(is_admin()
-				&& (
-					@preg_match('/page=' . Funcs::instance()->_regexPath($args['route']->path) . '$/iu', $requestPath)
-					|| @preg_match('/page=' . Funcs::instance()->_regexPath($args['route']->fullPathRegex) . '$/iu', $requestPath)
-				)
-			)
-			|| @preg_match('/^' . Funcs::instance()->_regexPath($args['route']->path) . '$/iu', $requestPath)
-			|| @preg_match('/' . Funcs::instance()->_regexPath($args['route']->fullPathRegex) . '/iu', $requestPath)
-			|| @preg_match(Funcs::instance()->_regexPath($args['route']->fullPathRegex), $requestPath)
-		) {
-			if (!$request->user()?->hasVerifiedEmail()) {
-				$verificationUrl = Funcs::route('RewriteFrontPages', 'verification.resend', true);
-				$response = new Response('Tài khoản của bạn chưa xác thực! Vui lòng xác thực tài khoản <a href="' . $verificationUrl . '">tại đây</a>.', 403);
-				$response->send();
-				die();
-			}
+		if ($request->user()?->hasVerifiedEmail()) {
+			return $next($request);
 		}
 
-		return $next($request);
+		// Không cần so URL với route: response này chỉ được gửi khi route đang được truy cập, còn lại route chỉ bị chặn.
+		$url = Funcs::route('RewriteFrontPages', 'verification.resend', true);
+
+		return new Response('Tài khoản của bạn chưa xác thực! Vui lòng xác thực tài khoản <a href="' . esc_url($url) . '">tại đây</a>.', 403);
 	}
 
 }
