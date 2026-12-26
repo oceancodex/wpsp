@@ -45,7 +45,9 @@ class AuthenticationMiddleware {
 							wp_send_json(Funcs::response(false, null, 'Authentication false'), 403);
 						}
 						else {
+							// Phải exit: trả Response 403 kèm header Location thì trình duyệt không chuyển trang.
 							wp_redirect(Funcs::route('RewriteFrontPages', 'auth.login', true));
+							exit;
 						}
 						return new Response('Authentication false', 403);
 					}
