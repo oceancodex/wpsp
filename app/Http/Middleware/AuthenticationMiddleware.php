@@ -24,12 +24,8 @@ class AuthenticationMiddleware {
 			 * Nếu không kiểm tra path thì sẽ luôn bị redirect về trang login với bất cứ request nào.
 			 */
 			if (
-				(is_admin()
-					&& (
-						@preg_match('/page=' . Funcs::instance()->_regexPath($args['route']->path) . '$/iu', $requestPath)
-						|| @preg_match('/page=' . Funcs::instance()->_regexPath($args['route']->fullPathRegex) . '$/iu', $requestPath)
-					)
-				)
+				// Trang admin mở theo $_GET, nên "?tab=license&page=wpsp" và "?page=wpsp&a=1&tab=license" cũng là route "wpsp&tab=license".
+				(is_admin() && Funcs::instance()->_matchRoutePath($args['route']->fullPath, $request->getRequestUri()))
 				|| @preg_match('/^' . Funcs::instance()->_regexPath($args['route']->path) . '$/iu', $requestPath)
 				|| @preg_match('/' . Funcs::instance()->_regexPath($args['route']->fullPathRegex) . '/iu', $requestPath)
 				|| @preg_match(Funcs::instance()->_regexPath($args['route']->fullPathRegex), $requestPath)

@@ -92,7 +92,7 @@ class wpsp_tab_tools extends BaseAdminPage {
 		 * Chấp nhận String hoặc Regex.
 		 */
 		$this->urlsMatchCurrentAccess = [
-//			'/admin\.php\?page=wpsp&tab=tools/iu',
+			'/admin\.php\?page=wpsp&tab=tools/iu',
 		];
 
 		/**
