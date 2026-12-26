@@ -1,0 +1,8 @@
+# Chỉ cho truy cập trực tiếp tệp tĩnh trong public/ và block đã build.
+# Mọi thứ khác (.env, storage/logs, composer.json, .git, mã PHP...) bị chặn.
+<IfModule mod_rewrite.c>
+	RewriteEngine On
+	RewriteRule ^public(/|$) - [L]
+	RewriteRule ^resources/views/blocks/build/.+\.(js|css|map|json|svg|png|jpe?g|gif|webp|woff2?)$ - [L]
+	RewriteRule ^ - [F,L]
+</IfModule>

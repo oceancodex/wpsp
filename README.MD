@@ -62,6 +62,19 @@ npm run mix-production
 That's it, you've completed setting up a new plugin project based on WPSP.
 
 Go to the Plugins menu in `/wp-admin` to activate your: `My New Plugin` plugin.
+
+### Protect private files
+
+The plugin folder contains files that must not be downloadable, such as `.env` and `storage/logs`.
+
+- **Apache / LiteSpeed:** the included `.htaccess` already blocks everything except `public` and the built blocks.
+- **Nginx:** `.htaccess` is ignored. Add this to your `server` block, **before** the `location ~ \.php$` block, and replace `my-new-plugin` with your plugin folder name:
+
+```nginx
+location ~ ^/wp-content/plugins/my-new-plugin/(?!public/|resources/views/blocks/build/) {
+	deny all;
+}
+```
 ___
 Docs: https://docs.oceancodex.com/tai-lieu/wpsp-wordpress-starter-plugin
 

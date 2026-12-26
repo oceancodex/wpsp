@@ -147,4 +147,19 @@ return [
 		'store' => env('WPSP_APP_MAINTENANCE_STORE', 'database'),
 	],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Package Routes
+    |--------------------------------------------------------------------------
+    |
+    | Laravel packages (Livewire, MCP, Telescope...) register their own routes
+    | in the Laravel router, which WordPress does not know about. List the URL
+    | patterns that should be handled by Laravel. Nothing is exposed by default.
+    |
+    | Example: ['livewire*', 'mcp/*']
+    |
+    */
+
+	'package_routes' => [],
+
 ];

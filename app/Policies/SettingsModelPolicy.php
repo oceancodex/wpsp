@@ -22,7 +22,7 @@ class SettingsModelPolicy {
 	/**
 	 * Determine whether the user can view the model.
 	 */
-	public function view(UsersModel|WPUsersModel|\WP_User $user, SettingsModel $model = null) {
+	public function view(UsersModel|WPUsersModel|\WP_User $user, ?SettingsModel $model = null) {
 		return false;
 	}
 
@@ -36,29 +36,29 @@ class SettingsModelPolicy {
 	/**
 	 * Determine whether the user can update the model.
 	 */
-	public function update(UsersModel|WPUsersModel|\WP_User $user, SettingsModel $model = null) {
-		return $user->id === $model->getAttribute('user_id');
+	public function update(UsersModel|WPUsersModel|\WP_User $user, ?SettingsModel $model = null) {
+		return $user->id === $model?->getAttribute('user_id');
 	}
 
 	/**
 	 * Determine whether the user can delete the model.
 	 */
-	public function delete(UsersModel|WPUsersModel|\WP_User $user, SettingsModel $model = null) {
-		return $user->id === $model->getAttribute('user_id');
+	public function delete(UsersModel|WPUsersModel|\WP_User $user, ?SettingsModel $model = null) {
+		return $user->id === $model?->getAttribute('user_id');
 	}
 
 	/**
 	 * Determine whether the user can restore the model.
 	 */
-	public function restore(UsersModel|WPUsersModel|\WP_User $user, SettingsModel $model = null) {
-		return $user->id === $model->getAttribute('user_id');
+	public function restore(UsersModel|WPUsersModel|\WP_User $user, ?SettingsModel $model = null) {
+		return $user->id === $model?->getAttribute('user_id');
 	}
 
 	/**
 	 * Determine whether the user can permanently delete the model.
 	 */
-	public function forceDelete(UsersModel|WPUsersModel|\WP_User $user, SettingsModel $model = null) {
-		return $user->id === $model->getAttribute('user_id');
+	public function forceDelete(UsersModel|WPUsersModel|\WP_User $user, ?SettingsModel $model = null) {
+		return $user->id === $model?->getAttribute('user_id');
 	}
 
 }
