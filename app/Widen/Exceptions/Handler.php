@@ -86,8 +86,8 @@ class Handler extends \WPSPCORE\App\Exceptions\Handler {
 			exit;
 		}
 
-		// Nếu có Ignition.
-		if (Funcs::config('app.debug_handler') == 'ignition' && class_exists('\Spatie\Ignition\Ignition')) {
+		// Nếu có Ignition (chỉ in ra HTML, nên bỏ qua khi request cần JSON).
+		if (Funcs::config('app.debug_handler') == 'ignition' && class_exists('\Spatie\Ignition\Ignition') && !$this->shouldReturnJson()) {
 			$ignition = $this->funcs->_getApplication()->make(LaravelIgnition::class);
 			$ignition->handle($e);
 		}
