@@ -6,5 +6,5 @@
 	       id="{{ $widget->get_field_id('title') }}"
 	       name="{{ $widget->get_field_name('title') }}"
 	       type="text"
-	       value="{{ esc_attr($instance['title'] ?? '') }}"/>
+	       value="{{ $instance['title'] ?? '' }}"/>
 </p>

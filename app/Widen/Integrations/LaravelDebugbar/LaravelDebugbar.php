@@ -34,6 +34,8 @@ class LaravelDebugbar extends BaseIntegration {
 			&& Funcs::config('app.debug_monitor') === true
 			&& class_exists('\Fruitcake\LaravelDebugbar\LaravelDebugbar')
 		) {
+			$this->ensureTelescopeRoute();
+
 			/** @var \Fruitcake\LaravelDebugbar\LaravelDebugbar $debugbar */
 			add_action('shutdown', function() {
 				if (
@@ -70,6 +72,19 @@ class LaravelDebugbar extends BaseIntegration {
 					}
 				}
 			}, PHP_INT_MAX);
+		}
+	}
+
+	/**
+	 * Khi plugin WPSP khác có cài Telescope, Debugbar của plugin này cũng nhìn thấy Telescope và gọi route('debugbar.telescope').
+	 * Route đó chỉ được package khai báo khi chính plugin này có Telescope → không có thì Debugbar biến mất và mỗi trang ghi một lỗi.
+	 * Khai báo sẵn một route trống để Debugbar chạy bình thường.
+	 */
+	public function ensureTelescopeRoute(): void {
+		$router = Funcs::app('router');
+
+		if (!$router->has('debugbar.telescope')) {
+			$router->get('_debugbar/telescope/{id}', ['as' => 'debugbar.telescope', 'uses' => fn() => abort(404)]);
 		}
 	}
 

@@ -49,7 +49,7 @@ class custom_column_view extends BaseCommentColumn {
 //			$query->query_vars['meta_key'] = 'icon';
 //			$query->query_vars['orderby'] = 'meta_value';
 
-			$query->query_vars['orderby'] = 'post_id';
+			$query->query_vars['orderby'] = 'comment_ID';
 		}
 	}
 

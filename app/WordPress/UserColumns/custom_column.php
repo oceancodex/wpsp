@@ -47,7 +47,7 @@ class custom_column extends BaseUserColumn {
 //			$query->query_vars['meta_key'] = 'icon';
 //			$query->query_vars['orderby'] = 'meta_value';
 
-			$query->query_vars['orderby'] = 'user_id';
+			$query->query_vars['orderby'] = 'ID';
 		}
 	}
 

@@ -161,7 +161,7 @@ return [
     | in the Laravel router, which WordPress does not know about. List the URL
     | patterns that should be handled by Laravel. Nothing is exposed by default.
     |
-    | Example: ['livewire*', 'mcp/*']
+    | Example: ['livewire*', 'mcp/*', 'broadcasting/*']
     |
     */
 

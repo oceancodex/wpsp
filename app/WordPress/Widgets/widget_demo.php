@@ -74,7 +74,7 @@ class widget_demo extends BaseWidget {
 	 * @return void
 	 */
 	public function form($instance) {
-		$title = $instance['title'] ?? '';
+		$title = esc_attr($instance['title'] ?? ''); // In trong thuộc tính value="" → phải escape.
 		echo <<<HTML
 			<p>
 				<label for="{$this->get_field_id('title')}">
