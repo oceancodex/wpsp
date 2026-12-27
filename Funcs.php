@@ -167,8 +167,11 @@ class Funcs extends \WPSPCORE\Funcs {
 		return static::instance()->_app('validation');
 	}
 
+	/**
+	 * @return \Illuminate\Cache\RateLimiter|null
+	 */
 	public static function rateLimiter() {
-		return RateLimiter::instance()->getRateLimiter();
+		return RateLimiter::instance()->getFacade();
 	}
 
 	/**
