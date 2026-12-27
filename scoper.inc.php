@@ -109,7 +109,7 @@ $globalFunctions = array_filter($functions, static fn($name) => !str_contains($n
 $oneOf           = static fn(array $names): string => implode('|', array_map(static fn($name) => preg_quote($name, '~'), $names)) ?: '(?!)';
 
 /*
- * PHP-Scoper không sửa được ba chỗ sau, nên phải tự sửa thêm.
+ * PHP-Scoper không sửa được bốn chỗ sau, nên phải tự sửa thêm.
  */
 
 /**
@@ -153,6 +153,58 @@ $prefixFunctions = static function(string $code) use ($prefix, $functions, $glob
 
 		if (!$token->isIgnorable()) {
 			$before   = $previous;
+			$previous = $token;
+		}
+
+		$result .= $text;
+	}
+
+	return $result;
+};
+
+/**
+ * Tên class viết không có "\" ở đầu: Laravel\Sanctum\Sanctum::class => \WPSPVendor\Laravel\Sanctum\Sanctum::class.
+ *
+ * Trong tệp không có namespace (config, view...), PHP-Scoper giữ nguyên các tên này và thêm "namespace WPSPVendor;"
+ * vào đầu tệp. Dòng namespace đó sẽ được bỏ đi, nên phải ghi tiền tố thẳng vào tên.
+ */
+$prefixNames = static function(string $code) use ($prefix, $namespaces): string {
+	$aliases  = []; // Tên đã được import, vd: có "use Laravel\Sanctum;" thì Sanctum\Sanctum không cần sửa.
+	$name     = '';
+	$result   = '';
+	$previous = null;
+	$import   = false; // Đang trong câu "use ...;" ở đầu tệp.
+	$depth    = 0;     // Số ngoặc { đang mở: "use" trong class là dùng trait, không phải import.
+
+	foreach (PhpToken::tokenize($code) as $token) {
+		$text = $token->text;
+
+		if ($import) {
+			if ($token->is([T_STRING, T_NAME_QUALIFIED, T_NAME_FULLY_QUALIFIED])) {
+				$name = substr(strrchr('\\' . $text, '\\'), 1);
+			}
+			elseif (in_array($text, [',', ';', '}'], true)) {
+				$aliases[strtolower($name)] = true;
+				$import = $text !== ';';
+			}
+		}
+		elseif ($token->is(T_USE) && $depth === 0 && $previous?->text !== ')') {
+			$import = true;
+		}
+		elseif (in_array($text, ['{', '${'], true)) {
+			$depth++;
+		}
+		elseif ($text === '}') {
+			$depth--;
+		}
+		elseif ($token->is(T_NAME_QUALIFIED) && !$previous?->is(T_NAMESPACE)) {
+			$root = strstr($text, '\\', true);
+			if (isset($namespaces[$root]) && !isset($aliases[strtolower($root)])) {
+				$text = '\\' . $prefix . '\\' . $text;
+			}
+		}
+
+		if (!$token->isIgnorable()) {
 			$previous = $token;
 		}
 
@@ -255,7 +307,7 @@ return [
 	'expose-global-functions' => false,
 
 	'patchers' => [
-		static function(string $file, string $prefix, string $content) use ($isVendor, $prefixFunctions, $prefixText, $prefixTexts, $loadOwnFiles, $globalFunctions): string {
+		static function(string $file, string $prefix, string $content) use ($isVendor, $prefixFunctions, $prefixNames, $prefixText, $prefixTexts, $loadOwnFiles, $globalFunctions): string {
 			$path = str_replace('\\', '/', substr($file, strlen(__DIR__) + 1));
 
 			// Website của khách tự tạo khoá riêng, không gửi kèm khoá của bạn.
@@ -281,6 +333,9 @@ return [
 
 			// Tệp không có namespace của plugin (main.php, config, view, helper...) vẫn ở ngoài mọi namespace như trước.
 			if (!$isVendor($file)) {
+				if (preg_match('/^namespace ' . preg_quote($prefix, '/') . ';/m', $content)) {
+					$content = $prefixNames($content);
+				}
 				$content = preg_replace('/^namespace ' . preg_quote($prefix, '/') . ';\R*/m', '', $content, 1);
 				$content = preg_replace('/^\s*\\\\class_alias\(\'' . preg_quote($prefix, '/') . '\\\\[^;]*;\R?/m', '', $content);
 				$content = $loadOwnFiles($content, $path);

@@ -43,9 +43,9 @@ require_once __DIR__ . '/ArtisanHelpers.php';
 $ensureDBConnect = ensureDBConnect();
 
 if ($ensureDBConnect) {
-	if (file_exists(__DIR__ . '/../../../wp-load.php')) {
+	if ($wpLoadFile = getWPLoadFile()) {
 		try {
-			require_once __DIR__ . '/../../../wp-load.php';
+			require_once $wpLoadFile;
 
 			if (function_exists('is_plugin_active')) {
 				/**

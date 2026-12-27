@@ -94,7 +94,96 @@ function getWPConfig($file = null): array {
 		}
 	}
 
+	// Giá trị không được ghi thẳng trong tệp: phải chạy tệp mới biết.
+	if (!isset($result['DB_NAME'], $result['DB_USER'], $result['DB_PASSWORD'], $result['DB_HOST'])) {
+		$result = runWPConfig($file) + $result;
+	}
+
 	return $result;
+}
+
+/**
+ * Đọc wp-config.php bằng cách chạy nó trong một tiến trình PHP riêng, bỏ câu lệnh nạp WordPress (wp-settings.php).
+ *
+ * Dùng khi wp-config.php không ghi thẳng giá trị, vd: getenv_docker() của bản Docker chính thức, env() của Bedrock.\
+ * Chạy ở tiến trình riêng để các hằng số không bị khai báo trước khi WordPress được nạp thật.
+ */
+function runWPConfig(string $file): array {
+	if (!function_exists('proc_open') || !$file = realpath($file)) {
+		return [];
+	}
+
+	$code   = '';
+	$skip   = false;
+	$last   = null;
+	$tokens = PhpToken::tokenize(file_get_contents($file));
+	foreach ($tokens as $i => $token) {
+		if (!$skip && $token->is([T_REQUIRE, T_REQUIRE_ONCE, T_INCLUDE, T_INCLUDE_ONCE])) {
+			for ($j = $i, $statement = ''; isset($tokens[$j]) && $tokens[$j]->text !== ';'; $j++) {
+				$statement .= $tokens[$j]->text;
+			}
+			$skip = str_contains($statement, 'wp-settings.php');
+		}
+
+		if ($skip) {
+			$skip = $token->text !== ';';
+			continue;
+		}
+
+		// Mã không chạy từ tệp gốc nên __FILE__, __DIR__ phải được thay bằng đường dẫn thật.
+		$code .= match (true) {
+			$token->is(T_FILE) => var_export($file, true),
+			$token->is(T_DIR)  => var_export(dirname($file), true),
+			default            => $token->text,
+		};
+		$last = $token;
+	}
+
+	// wp-config.php có thể tự in nội dung khác, nên kết quả được đặt sau một dấu riêng.
+	$code .= ($last?->is([T_CLOSE_TAG, T_INLINE_HTML]) ? '<?php ' : "\n") . <<<'PHP'
+		$result = [];
+		foreach (['DB_NAME', 'DB_USER', 'DB_PASSWORD', 'DB_HOST', 'DB_PORT', 'DB_SOCKET', 'DB_CHARSET', 'DB_COLLATE', 'ABSPATH'] as $name) {
+			if (defined($name)) $result[$name] = constant($name);
+		}
+		if (isset($table_prefix)) $result['table_prefix'] = $table_prefix;
+		echo '@@WP_CONFIG@@', base64_encode(serialize($result)), '@@';
+		PHP;
+
+	$process = proc_open(
+		[PHP_BINARY, '-d', 'display_errors=0', '-d', 'log_errors=0'],
+		[['pipe', 'r'], ['pipe', 'w'], ['null']],
+		$pipes,
+		dirname($file)
+	);
+	if (!is_resource($process)) {
+		return [];
+	}
+
+	fwrite($pipes[0], $code);
+	fclose($pipes[0]);
+	$output = stream_get_contents($pipes[1]);
+	fclose($pipes[1]);
+	proc_close($process);
+
+	if (!preg_match('/@@WP_CONFIG@@([\w+\/=]*)@@/', $output, $matches)) {
+		return [];
+	}
+
+	return unserialize(base64_decode($matches[1]), ['allowed_classes' => false]) ?: [];
+}
+
+/**
+ * Tệp wp-load.php của website, hoặc null nếu không tìm thấy.
+ */
+function getWPLoadFile(): ?string {
+	$file = __DIR__ . '/../../../wp-load.php';
+
+	// WordPress nằm trong thư mục riêng (vd: "web/wp" của Bedrock): lấy theo ABSPATH trong wp-config.php.
+	if (!file_exists($file)) {
+		$file = rtrim(getWPConfig()['ABSPATH'] ?? '', '/\\') . '/wp-load.php';
+	}
+
+	return file_exists($file) ? $file : null;
 }
 
 function getEnvironmentVariables(string $file = '.env'): array {

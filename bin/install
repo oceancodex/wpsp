@@ -325,6 +325,9 @@ $filePaths = [
 	'/../bootstrap/plugin.php',
 	'/../bootstrap/providers.php',
 	'/../public/index.php',
+	// Tên biến trong .env đã đổi thì ở đây cũng phải đổi, nếu không Laravel Echo không có khóa Reverb.
+	'/../resources/js/echo.js',
+	'/../vite.config.mjs',
 ];
 foreach ($filePaths as $filePath) {
 	$realPath = __DIR__ . $filePath;

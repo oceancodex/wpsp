@@ -105,7 +105,8 @@ class LaravelDebugbar extends BaseIntegration {
 	 * kể cả khi app.debug đang bật. Đổi qua filter "wpsp_can_view_debugbar".
 	 */
 	public function canViewDebugbar(): bool {
-		if (!function_exists('current_user_can')) {
+		// Plugin khác hỏng lúc nạp: WordPress chưa nạp pluggable.php nên chưa có wp_get_current_user().
+		if (!function_exists('current_user_can') || !function_exists('wp_get_current_user')) {
 			return false;
 		}
 
