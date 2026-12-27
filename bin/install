@@ -172,6 +172,16 @@ function getTemplateRenames(string $dir, callable $rename): array {
  *
  */
 
+/**
+ * Hai file này luôn được đổi tên khi cài, thiếu một trong hai nghĩa là plugin đã được cài. Chạy lại sẽ làm rỗng các file
+ * ngôn ngữ, nên dừng trước khi hỏi thông tin và sửa bất kỳ file nào.
+ */
+if (!file_exists(__DIR__ . '/../app/Helpers/Helpers.php') || !file_exists(__DIR__ . '/../lang/wpsp.pot')) {
+	fwrite(STDERR, "\n" . red('[ERROR] This plugin has already been installed. Nothing was changed.') . "\n");
+	fwrite(STDERR, yellow('If the previous installation stopped halfway, please start again with a new copy of WPSP.') . "\n\n");
+	exit(1);
+}
+
 echo "\n";
 echo green('Welcome to WPSP Framework - WordPress Starter Plugin') . "\n";
 echo green('To begin creating an amazing plugin, please provide the following information:');
