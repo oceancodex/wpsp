@@ -311,3 +311,6 @@ msgstr ""
 
 msgid "Plugin \"%s\" could not update its database tables. It will try again in a few minutes. Error: %s"
 msgstr ""
+
+msgid "The data could not be loaded. See the log of the plugin for details."
+msgstr ""

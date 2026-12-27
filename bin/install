@@ -389,6 +389,13 @@ $envContent = replaceInEnvAndEnvExample(
 	$prefixDBTable,
 	$wpTablePrefix
 );
+
+// Khoá Reverb riêng cho plugin, chỉ ghi vào .env: ai biết REVERB_APP_SECRET đều gửi được sự kiện tới máy chủ Reverb.
+$reverbCredentials = ['ID' => random_int(100000, 999999), 'KEY' => bin2hex(random_bytes(10)), 'SECRET' => bin2hex(random_bytes(20))];
+foreach ($reverbCredentials as $name => $value) {
+	$envContent = preg_replace('/^(\w*REVERB_APP_' . $name . '=)[ \t]*(?=\r?$)/m', '${1}' . $value, $envContent);
+}
+
 file_put_contents(__DIR__ . '/../.env', $envContent);
 
 // Replace in "main.php" file.

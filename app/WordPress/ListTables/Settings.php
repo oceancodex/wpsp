@@ -54,6 +54,7 @@ class Settings extends BaseListTable {
 
 	private $paged        = null;	// Số trang hiện tại.
 	private $total_items  = 0;		// Tổng số item (sử dụng để phân trang).
+	private $load_failed  = false;	// Không đọc được dữ liệu từ database.
 	private $orderby      = 'id';	// Sắp xếp theo cột nào.
 	private $order        = 'desc';	// Kiểu sắp xếp (asc | desc)
 
@@ -388,14 +389,27 @@ class Settings extends BaseListTable {
 		}
 		catch (\Throwable $e) {
 			/**
-			 * Nếu lỗi database, trả về dummy data tránh crash admin page
+			 * Nếu lỗi database, ghi log và để bảng trống kèm thông báo (xem no_items) để tránh crash admin page.
 			 */
-			return [
-				['id' => 1, '_id' => 1, 'key' => 'Key 1', 'value' => 'Value 1'],
-				['id' => 2, '_id' => 2, 'key' => 'Key 2', 'value' => 'Value 2'],
-				['id' => 3, '_id' => 3, 'key' => 'Key 3', 'value' => 'Value 3'],
-			];
+			report($e);
+
+			$this->load_failed = true;
+			$this->total_items = 0;
+
+			return [];
 		}
+	}
+
+	/**
+	 * Nội dung hiển thị khi bảng không có dòng nào.
+	 */
+	public function no_items() {
+		if ($this->load_failed) {
+			echo esc_html(Funcs::trans('The data could not be loaded. See the log of the plugin for details.', null, true));
+			return;
+		}
+
+		parent::no_items();
 	}
 
 

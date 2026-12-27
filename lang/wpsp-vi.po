@@ -310,3 +310,6 @@ msgstr "Tên dài 2-60 ký tự, chỉ gồm chữ thường, số, \"_\" hoặc
 
 msgid "Plugin \"%s\" could not update its database tables. It will try again in a few minutes. Error: %s"
 msgstr "Plugin \"%s\" chưa cập nhật được các bảng dữ liệu và sẽ tự thử lại sau ít phút. Lỗi: %s"
+
+msgid "The data could not be loaded. See the log of the plugin for details."
+msgstr "Không tải được dữ liệu. Xem chi tiết trong tệp log của plugin."
