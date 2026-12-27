@@ -43,7 +43,7 @@ The installer will ask you for some project information, fill in that informatio
 > The above information must be declared correctly in writing style, uppercase and lowercase as in the example for the project to work best.\
 > Declare the above information to limit plugin conflicts and create an independent operating environment for each project using WPSP running on the same website.
 
-The installer will automatically set up the project, installing dependencies.
+The installer will automatically set up the project, installing dependencies. If you created the `.env` file before running it, the values you changed and your own application key are kept.
 
 If not, you can manually run the following commands to complete project setup:
 

@@ -54,6 +54,7 @@ class ActivityLogListTable extends BaseListTable {
 
 	private $paged        = null;	// Số trang hiện tại.
 	private $total_items  = 0;		// Tổng số item (sử dụng để phân trang).
+	private $load_failed  = false;	// Không đọc được dữ liệu từ database.
 	private $orderby      = 'id';	// Sắp xếp theo cột nào.
 	private $order        = 'desc';	// Kiểu sắp xếp (asc | desc)
 
@@ -346,29 +347,28 @@ class ActivityLogListTable extends BaseListTable {
 			return $model->orderBy($this->orderby, $this->order)->skip($skip)->take($take)->get()->toArray();
 		}
 		catch (\Throwable $e) {
-			$users = get_users([
-				'fields' => ['user_login', 'ID', 'user_email', 'display_name'],
-			]);
-			$users = array_map(function($user) {
-				return [
-					'id'          => $user->ID,
-					'_id'         => $user->ID,
-					'log_name'    => $user->display_name,
-					'description' => $user->user_email,
-				];
-			}, $users);
+			/**
+			 * Nếu lỗi database, ghi log và để bảng trống kèm thông báo (xem no_items) để tránh crash admin page.
+			 */
+			report($e);
 
-			[$items, $this->total_items] = $this->paginateRows($users, [
-				'search'         => $this->search,
-				'search_columns' => ['log_name', 'description'],
-				'orderby'        => $this->orderby,
-				'order'          => $this->order,
-				'paged'          => $this->paged,
-				'per_page'       => $this->itemsPerPage,
-			]);
+			$this->load_failed = true;
+			$this->total_items = 0;
 
-			return $items;
+			return [];
 		}
+	}
+
+	/**
+	 * Nội dung hiển thị khi bảng không có dòng nào.
+	 */
+	public function no_items() {
+		if ($this->load_failed) {
+			echo esc_html(Funcs::trans('The data could not be loaded. See the log of the plugin for details.', null, true));
+			return;
+		}
+
+		parent::no_items();
 	}
 
 

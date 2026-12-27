@@ -240,13 +240,15 @@ if (!file_exists($envExample)) {
 	exit(1);
 }
 if (file_exists($envDestination)) {
-	fwrite(STDOUT, yellow("The .env file already exists. Skipped.\n"));
+	fwrite(STDOUT, yellow("The .env file already exists. Your settings in it are kept.\n"));
 }
-if (!copy($envExample, $envDestination)) {
+elseif (!copy($envExample, $envDestination)) {
 	fwrite(STDERR, red("Failed to create .env file. Try again later!\n"));
 	exit(1);
 }
-fwrite(STDOUT, green("The .env file created successfully.\n"));
+else {
+	fwrite(STDOUT, green("The .env file created successfully.\n"));
+}
 
 /**
  * Đổi tên của bản mẫu trong nội dung file, rồi đổi tên file và thư mục.
@@ -366,9 +368,9 @@ function replaceInEnvAndEnvExample($envContent, $projectName, $projectShortName,
 }
 
 // Replace in ".env.example" file.
-$envExampleContent = file_get_contents(__DIR__ . '/../.env.example');
-$envExampleContent = replaceInEnvAndEnvExample(
-	$envExampleContent,
+$envTemplateContent = str_replace("\r\n", "\n", file_get_contents(__DIR__ . '/../.env.example'));
+$envExampleContent  = replaceInEnvAndEnvExample(
+	$envTemplateContent,
 	$projectName,
 	$projectShortName,
 	$projectDirName,
@@ -378,17 +380,19 @@ $envExampleContent = replaceInEnvAndEnvExample(
 );
 file_put_contents(__DIR__ . '/../.env.example', $envExampleContent);
 
-// Replace in ".env" file.
-$envContent = file_get_contents(__DIR__ . '/../.env');
-$envContent = replaceInEnvAndEnvExample(
-	$envContent,
-	$projectName,
-	$projectShortName,
-	$projectDirName,
-	$prefixEnv,
-	$prefixDBTable,
-	$wpTablePrefix
-);
+/**
+ * Replace in ".env" file.
+ * File này có thể có từ trước khi cài: dòng nào còn giống bản mẫu thì lấy dòng mới của ".env.example", dòng người dùng đã
+ * sửa (database, mail...) thì giữ nguyên.
+ */
+$envLines   = array_combine(explode("\n", $envTemplateContent), explode("\n", $envExampleContent));
+$envContent = str_replace("\r\n", "\n", file_get_contents(__DIR__ . '/../.env'));
+$envContent = implode("\n", array_map(fn($line) => $envLines[$line] ?? $line, explode("\n", $envContent)));
+
+// Ba tên vừa nhập luôn được ghi, vì mã nguồn đã được đổi theo chúng.
+foreach (['APP_NAME' => $projectName, 'APP_SHORT_NAME' => $projectShortName, 'DIR_NAME' => $projectDirName] as $name => $value) {
+	$envContent = preg_replace('/^(' . preg_quote($prefixEnv, '/') . $name . '=)"(?!\$).*?"/m', '${1}"' . $value . '"', $envContent);
+}
 
 // Khoá Reverb riêng cho plugin, chỉ ghi vào .env: ai biết REVERB_APP_SECRET đều gửi được sự kiện tới máy chủ Reverb.
 $reverbCredentials = ['ID' => random_int(100000, 999999), 'KEY' => bin2hex(random_bytes(10)), 'SECRET' => bin2hex(random_bytes(20))];
@@ -397,6 +401,13 @@ foreach ($reverbCredentials as $name => $value) {
 }
 
 file_put_contents(__DIR__ . '/../.env', $envContent);
+
+/**
+ * .env vừa được copy từ .env.example nên đang chứa key công khai của template: phải tạo key mới.
+ * Key riêng của người dùng thì giữ, vì đổi key là dữ liệu đã mã hoá không đọc được nữa.
+ */
+$getAppKey     = fn($content) => preg_match('/^' . preg_quote($prefixEnv, '/') . 'APP_KEY=(.*)$/m', $content, $match) ? trim($match[1], " \t\"'") : '';
+$needNewAppKey = in_array($getAppKey($envContent), ['', $getAppKey($envExampleContent)], true);
 
 // Replace in "main.php" file.
 $mainContent = file_get_contents(__DIR__ . '/../main.php');
@@ -495,19 +506,19 @@ echo "\n\n";
 // Composer update.
 exec('composer update');
 
-echo "\n";
-echo green('Running "php artisan key:generate --ansi --force"');
-echo "\n";
+if ($needNewAppKey) {
+	echo "\n";
+	echo green('Running "php artisan key:generate --ansi --force"');
+	echo "\n";
 
-/**
- * Bắt buộc tạo APP_KEY mới cho plugin: .env được copy từ .env.example nên đang chứa key
- * công khai của template. Dùng passthru() để thấy lỗi nếu không ghi được key, và dừng
- * cài đặt thay vì để plugin chạy với key công khai.
- */
-passthru('php artisan key:generate --ansi --force', $keyGenerateStatus);
-if ($keyGenerateStatus !== 0) {
-	fwrite(STDERR, red("Failed to generate a new application key. Run \"php artisan key:generate --force\" manually before using the plugin!\n"));
-	exit(1);
+	/**
+	 * Dùng passthru() để thấy lỗi nếu không ghi được key, và dừng cài đặt thay vì để plugin chạy với key công khai.
+	 */
+	passthru('php artisan key:generate --ansi --force', $keyGenerateStatus);
+	if ($keyGenerateStatus !== 0) {
+		fwrite(STDERR, red("Failed to generate a new application key. Run \"php artisan key:generate --force\" manually before using the plugin!\n"));
+		exit(1);
+	}
 }
 
 echo "\n";
