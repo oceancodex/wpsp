@@ -373,8 +373,22 @@ foreach ($filePaths as $filePath) {
  * {root}
  * ---
  */
+
+/**
+ * Tên plugin có thể chứa dấu ", \ hoặc $ (vd: Shop "Pro", Deals $100). Các chỗ ghi tên bên dưới dùng callback để preg không hiểu
+ * "$1" trong tên là nhóm khớp, và escape theo từng loại tệp.
+ */
+function replaceEnvValue(string $envContent, string $keyPattern, string $value): string {
+	return preg_replace_callback(
+		// Bỏ qua dòng tham chiếu biến khác, vd: "${MNP_APP_NAME}".
+		'/' . $keyPattern . '="\K(?!\$)(?:\\\\.|[^"\\\\\r\n])*(?=")/m',
+		fn() => addcslashes($value, '"\\$'),
+		$envContent
+	);
+}
+
 function replaceInEnvAndEnvExample($envContent, $projectName, $projectShortName, $projectDirName, $prefixEnv, $prefixDBTable, $wpTablePrefix) {
-	$envContent = preg_replace('/APP_NAME="(?!\$)(.*?)"/', 'APP_NAME="' . $projectName . '"', $envContent);
+	$envContent = replaceEnvValue($envContent, 'APP_NAME', $projectName);
 	$envContent = preg_replace('/APP_SHORT_NAME="(?!\$)(.*?)"/', 'APP_SHORT_NAME="' . $projectShortName . '"', $envContent);
 	$envContent = preg_replace('/DIR_NAME="(?!\$)(.*?)"/', 'DIR_NAME="' . $projectDirName . '"', $envContent);
 	$envContent = preg_replace('/DB_TABLE_PREFIX="(.*?)"/', 'DB_TABLE_PREFIX="' . $prefixDBTable . '"', $envContent);
@@ -411,7 +425,7 @@ $envContent = implode("\n", array_map(fn($line) => $envLines[$line] ?? $line, ex
 
 // Ba tên vừa nhập luôn được ghi, vì mã nguồn đã được đổi theo chúng.
 foreach (['APP_NAME' => $projectName, 'APP_SHORT_NAME' => $projectShortName, 'DIR_NAME' => $projectDirName] as $name => $value) {
-	$envContent = preg_replace('/^(' . preg_quote($prefixEnv, '/') . $name . '=)"(?!\$).*?"/m', '${1}"' . $value . '"', $envContent);
+	$envContent = replaceEnvValue($envContent, '^' . preg_quote($prefixEnv, '/') . $name, $value);
 }
 
 // Khoá Reverb riêng cho plugin, chỉ ghi vào .env: ai biết REVERB_APP_SECRET đều gửi được sự kiện tới máy chủ Reverb.
@@ -431,8 +445,8 @@ $needNewAppKey = in_array($getAppKey($envContent), ['', $getAppKey($envExampleCo
 
 // Replace in "main.php" file.
 $mainContent = file_get_contents(__DIR__ . '/../main.php');
-$mainContent = preg_replace('/Plugin Name:(\s*)(.*?)\n/', "Plugin Name:$1" . $projectName . "\n", $mainContent);
-$mainContent = preg_replace('/Description:(\s*)(.*?)\n/', "Description:$1" . $projectName . " using WPSP Framework - WordPress Starter Plugin\n", $mainContent);
+$mainContent = preg_replace_callback('/Plugin Name:\s*\K[^\r\n]+/', fn() => $projectName, $mainContent);
+$mainContent = preg_replace_callback('/Description:\s*\K[^\r\n]+/', fn() => $projectName . ' using WPSP Framework - WordPress Starter Plugin', $mainContent);
 $mainContent = preg_replace('/Text Domain:(\s*)(.*?)\n/', "Text Domain:$1" . $textDomain . "\n", $mainContent);
 $mainContent = preg_replace('/WPSP_/', $prefixEnv, $mainContent);
 file_put_contents(__DIR__ . '/../main.php', $mainContent);
@@ -468,15 +482,19 @@ rename(__DIR__ . '/../app/Helpers/Helpers.php', __DIR__ . '/../app/Helpers/' . $
  * ---
  */
 
+// Tên nằm trong dấu ngoặc kép ở tệp .po, .pot và .json.
+$quotedName = addcslashes($projectName, '"\\');
+
 // Replace in language files.
 $potContent = file_get_contents(__DIR__ . '/../lang/wpsp.pot');
-$potContent = preg_replace('/Project-Id-Version: (.*?)\\n/', 'Project-Id-Version: ' . $projectName . '\n', $potContent);
+// Dòng này kết thúc bằng hai ký tự "\n" (không phải xuống dòng) rồi tới dấu ngoặc kép: chỉ thay tên, giữ nguyên phần cuối.
+$potContent = preg_replace_callback('/Project-Id-Version: \K.*?(?=\\\\n")/', fn() => $quotedName, $potContent);
 $potContent = preg_replace('/X-Domain: (.*?)"/', 'X-Domain: ' . $textDomain . '"', $potContent);
 file_put_contents(__DIR__ . '/../lang/wpsp.pot', $potContent);
 rename(__DIR__ . '/../lang/wpsp.pot', __DIR__ . '/../lang/' . $textDomain . '.pot');
 
 $poContent = file_get_contents(__DIR__ . '/../lang/wpsp-vi.po');
-$poContent = preg_replace('/Project-Id-Version: (.*?)\\n/', 'Project-Id-Version: ' . $projectName . '\n', $poContent);
+$poContent = preg_replace_callback('/Project-Id-Version: \K.*?(?=\\\\n")/', fn() => $quotedName, $poContent);
 $poContent = preg_replace('/X-Domain: (.*?)"/', 'X-Domain: ' . $textDomain . '"', $poContent);
 file_put_contents(__DIR__ . '/../lang/wpsp-vi.po', $poContent);
 rename(__DIR__ . '/../lang/wpsp-vi.po', __DIR__ . '/../lang/' . $textDomain . '-vi.po');
@@ -502,7 +520,7 @@ rename(__DIR__ . '/../lang/wpsp-vi.mo', __DIR__ . '/../lang/' . $textDomain . '-
 
 // Replace in "plugin.json" file.
 $pluginContent = file_get_contents(__DIR__ . '/../public/plugin.json');
-$pluginContent = preg_replace('/name": "(.+?)"/', 'name": "' . $projectName . '"', $pluginContent);
+$pluginContent = preg_replace_callback('/name": "\K.+?(?=")/', fn() => $quotedName, $pluginContent);
 file_put_contents(__DIR__ . '/../public/plugin.json', $pluginContent);
 
 /**
