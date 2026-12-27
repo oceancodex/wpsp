@@ -104,8 +104,8 @@ class AuthenticationException extends BaseException {
 
 		// Sử dụng wp_die.
 		wp_die(
-			'<h1>ERROR: 401 - Chưa xác thực</h1><p>' . $message . '</p>',
-			'ERROR: 401 - Chưa xác thực',
+			'<h1>ERROR: 401 - ' . Funcs::trans('Unauthenticated', null, true) . '</h1><p>' . $message . '</p>',
+			'ERROR: 401 - ' . Funcs::trans('Unauthenticated', null, true),
 			[
 				'response'  => 401,
 				'back_link' => true,

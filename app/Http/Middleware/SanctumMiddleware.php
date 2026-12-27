@@ -5,6 +5,7 @@ namespace WPSP\App\Http\Middleware;
 use Closure;
 use Laravel\Sanctum\PersonalAccessToken;
 use Symfony\Component\HttpFoundation\Response;
+use WPSP\Funcs;
 
 class SanctumMiddleware {
 
@@ -17,14 +18,14 @@ class SanctumMiddleware {
 
 		// Nếu không có Authorization hoặc không phải Bearer
 		if (!$authHeader || !str_starts_with($authHeader, 'Bearer ')) {
-			return $this->unauthorized('Thiếu Bearer Token trong header');
+			return $this->unauthorized(Funcs::trans('The Bearer token is missing from the header', null, true));
 		}
 
 		// Lấy phần token sau "Bearer "
 		$plainTextToken = trim(substr($authHeader, 7));
 
 		if (!$plainTextToken) {
-			return $this->unauthorized('Bearer Token không hợp lệ');
+			return $this->unauthorized(Funcs::trans('Invalid Bearer token', null, true));
 		}
 
 		/**
@@ -34,19 +35,19 @@ class SanctumMiddleware {
 
 		// Nếu token không tồn tại
 		if (!$accessToken) {
-			return $this->unauthorized('Token không hợp lệ');
+			return $this->unauthorized(Funcs::trans('Invalid token', null, true));
 		}
 
 		// Kiểm tra hết hạn nếu token có expires_at
 		if ($accessToken->expires_at && now()->greaterThan($accessToken->expires_at)) {
-			return $this->unauthorized('Token đã hết hạn');
+			return $this->unauthorized(Funcs::trans('The token has expired', null, true));
 		}
 
 		// Lấy user từ token
 		$user = $accessToken->tokenable;
 
 		if (!$user) {
-			return $this->unauthorized('Không tìm thấy user của token');
+			return $this->unauthorized(Funcs::trans('The user of this token was not found', null, true));
 		}
 
 		/**
@@ -78,7 +79,7 @@ class SanctumMiddleware {
 			}
 
 			if (!$passed) {
-				return $this->unauthorized("Token không có quyền: {$abilityCheck}");
+				return $this->unauthorized(Funcs::trans('The token does not have the ability: :ability', ['ability' => $abilityCheck], true));
 			}
 		}
 

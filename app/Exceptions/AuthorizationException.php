@@ -53,8 +53,8 @@ class AuthorizationException extends BaseException {
 		}
 
 		wp_die(
-			'<h1>ERROR: 403 - Truy cập bị từ chối</h1><p>' . esc_html($this->getMessage()) . '</p>',
-			'ERROR: 403 - Truy cập bị từ chối',
+			'<h1>ERROR: 403 - ' . Funcs::trans('Access denied', null, true) . '</h1><p>' . esc_html($this->getMessage()) . '</p>',
+			'ERROR: 403 - ' . Funcs::trans('Access denied', null, true),
 			[
 				'response'  => $this->statusCode,
 				'back_link' => true,

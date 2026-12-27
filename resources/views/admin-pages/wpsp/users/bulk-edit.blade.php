@@ -1,7 +1,7 @@
 @extends('admin-pages.common.wp-list-table-bulk-edit')
 
 @section('qe_title')
-    Chỉnh sửa hàng loạt
+    {{ wpsp_trans('Bulk edit', null, true) }}
 @endsection
 
 @section('qe_content')

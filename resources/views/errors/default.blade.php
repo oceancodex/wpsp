@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ERROR: {{ $code ?? 204 }} - {{ $status ?? 'Lỗi không xác định'}}</title>
+    <title>ERROR: {{ $code ?? 204 }} - {{ $status ?? wpsp_trans('Unknown error', null, true)}}</title>
     <style>
 		:root {
 			--error-color: #dc3545;
@@ -92,12 +92,12 @@
 <body>
 
 <div class="error-container">
-    <h1>ERROR: {{ $code ?? 204 }} - {{ $status ?? 'Lỗi không xác định'}}</h1>
+    <h1>ERROR: {{ $code ?? 204 }} - {{ $status ?? wpsp_trans('Unknown error', null, true)}}</h1>
     <p class="subtitle">{{ $message }}</p>
 
     {!! $errorMessage ?? '' !!}
 
-    <a href="javascript:history.back()" class="back-btn">← Quay lại</a>
+    <a href="javascript:history.back()" class="back-btn">← {{ wpsp_trans('Go back', null, true) }}</a>
 </div>
 
 </body>

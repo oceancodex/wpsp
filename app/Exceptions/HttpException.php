@@ -128,8 +128,8 @@ class HttpException extends BaseException {
 
 		// Fallback cuối cùng: sử dụng wp_die()
 		wp_die(
-			'<h1>ERROR: ' . $this->statusCode . ' - Lỗi HTTP</h1><p>' . esc_html($message) . '</p>',
-			'ERROR: ' . $this->statusCode . ' - Lỗi HTTP',
+			'<h1>ERROR: ' . $this->statusCode . ' - ' . Funcs::trans('HTTP error', null, true) . '</h1><p>' . esc_html($message) . '</p>',
+			'ERROR: ' . $this->statusCode . ' - ' . Funcs::trans('HTTP error', null, true),
 			[
 				'response'  => $this->statusCode,
 				'back_link' => true,

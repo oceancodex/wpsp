@@ -25,7 +25,10 @@ class VerifiedUserMiddleware {
 		// Không cần so URL với route: response này chỉ được gửi khi route đang được truy cập, còn lại route chỉ bị chặn.
 		$url = Funcs::route('RewriteFrontPages', 'verification.resend', true);
 
-		return new Response('Tài khoản của bạn chưa xác thực! Vui lòng xác thực tài khoản <a href="' . esc_url($url) . '">tại đây</a>.', 403);
+		return new Response(
+			Funcs::trans('Your account is not verified.', null, true) . ' <a href="' . esc_url($url) . '">' . Funcs::trans('Verify it now', null, true) . '</a>.',
+			403
+		);
 	}
 
 }

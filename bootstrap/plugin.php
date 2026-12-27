@@ -3,6 +3,7 @@
 use WPSP\App\Widen\Integrations\Integration;
 use WPSP\App\Widen\Routes\RouteManager;
 use WPSP\App\Widen\Routes\RouteMap;
+use WPSP\App\Widen\Support\Facades\Migration;
 use WPSP\App\WordPress\Deactivation\Deactivation;
 use WPSP\WPSP;
 use WPSP\Routes\Actions;
@@ -49,6 +50,12 @@ define('WPSP_PLUGIN_START', microtime(true));
  * Tích hợp.
  */
 Integration::instance()->register();
+
+/**
+ * Tự tạo và cập nhật bảng khi kích hoạt plugin hoặc khi plugin lên phiên bản mới (config "database.auto_migrate").
+ * Phải gọi ngay tại đây, không đặt trong hook "init" (xem Migration::autoMigrate()).
+ */
+Migration::instance()->autoMigrate();
 
 /**
  * Hộp thoại khi ngừng kích hoạt: hỏi lý do, giữ hay xoá dữ liệu.

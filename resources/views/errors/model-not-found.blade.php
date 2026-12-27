@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ERROR: 404 - Không tìm thấy bản ghi</title>
+    <title>ERROR: 404 - {{ wpsp_trans('Record not found', null, true) }}</title>
     <style>
 		:root {
 			--error-color: #dc3545;
@@ -109,8 +109,8 @@
 <body>
 
 <div class="error-container">
-    <h1>ERROR: 404 - Không tìm thấy bản ghi</h1>
-    <p class="sub-title">{{ $message ?? 'Không tìm thấy bản ghi dữ liệu theo yêu cầu.' }}</p>
+    <h1>ERROR: 404 - {{ wpsp_trans('Record not found', null, true) }}</h1>
+    <p class="sub-title">{{ $message ?? wpsp_trans('The requested record was not found.', null, true) }}</p>
 
 	<hr/>
 

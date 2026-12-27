@@ -179,6 +179,9 @@ return [
     |
     */
 
+	// Tự chạy migration khi kích hoạt plugin và khi plugin lên phiên bản mới ("Version" trong main.php).
+	'auto_migrate' => env('WPSP_DB_AUTO_MIGRATE', true),
+
 	'migrations' => [
 		'table'                  => 'migrations',
 		'update_date_on_publish' => true,

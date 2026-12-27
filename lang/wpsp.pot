@@ -107,3 +107,207 @@ msgstr ""
 
 msgid "Other reason"
 msgstr ""
+
+msgid "Remove"
+msgstr ""
+
+msgid "You are not logged in or your session has expired."
+msgstr ""
+
+msgid "You do not have permission to access this resource."
+msgstr ""
+
+msgid "Category:"
+msgstr ""
+
+msgid "Bulk edit"
+msgstr ""
+
+msgid "Choose a file"
+msgstr ""
+
+msgid "Move down"
+msgstr ""
+
+msgid "Move up"
+msgstr ""
+
+msgid "The user of this token was not found"
+msgstr ""
+
+msgid "The token has expired"
+msgstr ""
+
+msgid "Invalid token"
+msgstr ""
+
+msgid "Invalid Bearer token"
+msgstr ""
+
+msgid "The Bearer token is missing from the header"
+msgstr ""
+
+msgid "Incorrect login details."
+msgstr ""
+
+msgid "Send again"
+msgstr ""
+
+msgid "Did not receive the email?"
+msgstr ""
+
+msgid "We have sent a verification link to your email address. Please check your inbox and activate your account."
+msgstr ""
+
+msgid "A new verification link has been sent to your email address. Please check your inbox and activate your account."
+msgstr ""
+
+msgid "Back to the home page"
+msgstr ""
+
+msgid "System error"
+msgstr ""
+
+msgid "ORM mapping configuration error"
+msgstr ""
+
+msgid "ORM configuration error. Please contact the administrator."
+msgstr ""
+
+msgid "A system error has occurred. Please try again later or contact the administrator."
+msgstr ""
+
+msgid "The application is in debug mode, so the details of the query are shown."
+msgstr ""
+
+msgid "Database query error"
+msgstr ""
+
+msgid "Data not found."
+msgstr ""
+
+msgid "Record not found"
+msgstr ""
+
+msgid "The requested record was not found."
+msgstr ""
+
+msgid "Invalid data"
+msgstr ""
+
+msgid "Please check your data:"
+msgstr ""
+
+msgid "Unknown error"
+msgstr ""
+
+msgid "HTTP error"
+msgstr ""
+
+msgid "Time:"
+msgstr ""
+
+msgid "Error code:"
+msgstr ""
+
+msgid "Access denied"
+msgstr ""
+
+msgid "If you think this is a mistake, check your permissions or contact the administrator."
+msgstr ""
+
+msgid "You do not have permission to access this page, or the resource is restricted by the server."
+msgstr ""
+
+msgid "Unauthenticated"
+msgstr ""
+
+msgid "Go back"
+msgstr ""
+
+msgid "Back to the previous page"
+msgstr ""
+
+msgid "Home page"
+msgstr ""
+
+msgid "Log in again"
+msgstr ""
+
+msgid "If you have just logged out or your token has expired, log in again to access this resource."
+msgstr ""
+
+msgid "You are not logged in or your session has expired. Please log in again to continue."
+msgstr ""
+
+msgid "No data found for :model."
+msgstr ""
+
+msgid "The token does not have the ability: :ability"
+msgstr ""
+
+msgid "Your account is not verified."
+msgstr ""
+
+msgid "Verify it now"
+msgstr ""
+
+msgid "Move :name up"
+msgstr ""
+
+msgid "Move :name down"
+msgstr ""
+
+msgid "Toggle panel: :name"
+msgstr ""
+
+msgid "Block %1$s has not been built. Run %2$s in the plugin folder."
+msgstr ""
+
+msgid "Hello :name,"
+msgstr ""
+
+msgid "Verify your email address"
+msgstr ""
+
+msgid "Open this link to verify your email address:"
+msgstr ""
+
+msgid "The link expires in :minutes minutes. If you did not create an account, ignore this email."
+msgstr ""
+
+msgid "Someone has requested a password reset for your account at :site. If this was not you, ignore this email."
+msgstr ""
+
+msgid "Open this link to reset your password:"
+msgstr ""
+
+msgid "The role \":name\" already exists."
+msgstr ""
+
+msgid "The role \":name\" could not be created."
+msgstr ""
+
+msgid "Only roles created here can be deleted, not \":name\"."
+msgstr ""
+
+msgid "\":name\" is the default role of new members."
+msgstr ""
+
+msgid "The role \":name\" still has users. Move them to another role first."
+msgstr ""
+
+msgid "The capability \":name\" already exists."
+msgstr ""
+
+msgid "The role \":name\" does not exist."
+msgstr ""
+
+msgid "Only capabilities created here can be deleted, not \":name\"."
+msgstr ""
+
+msgid "The name must have 2-60 characters: lowercase letters, numbers, \"_\" or \"-\", starting with a letter."
+msgstr ""
+
+msgid "Plugin \"%s\" could not update its database tables. It will try again in a few minutes. Error: %s"
+msgstr ""

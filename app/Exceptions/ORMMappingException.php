@@ -57,7 +57,7 @@ class ORMMappingException extends BaseException {
 							'type' => 'ORMMappingException',
 						]
 					],
-					'message' => 'Lỗi cấu hình ORM. Vui lòng liên hệ quản trị viên.',
+					'message' => Funcs::trans('ORM configuration error. Please contact the administrator.', null, true),
 				], 500);
 			}
 			exit;
@@ -90,11 +90,11 @@ class ORMMappingException extends BaseException {
 
 			// Sử dụng wp_die.
 			wp_die(
-				'<h1>ERROR: 500 - Lỗi cấu hình ORM Mapping</h1>' .
+				'<h1>ERROR: 500 - ' . Funcs::trans('ORM mapping configuration error', null, true) . '</h1>' .
 				'<p><strong>Message:</strong> ' . esc_html($message) . '</p>' .
 				'<p><strong>File:</strong> ' . esc_html($this->getFile()) . '</p>' .
 				'<p><strong>Line:</strong> ' . esc_html($this->getLine()) . '</p>',
-				'ERROR: 500 - Lỗi cấu hình ORM Mapping',
+				'ERROR: 500 - ' . Funcs::trans('ORM mapping configuration error', null, true),
 				[
 					'response'  => 500,
 					'back_link' => true,
@@ -107,9 +107,9 @@ class ORMMappingException extends BaseException {
 			// Sử dụng view.
 			try {
 				echo Funcs::view('errors.default', [
-					'message' => 'Đã xảy ra lỗi hệ thống. Vui lòng thử lại sau hoặc liên hệ quản trị viên.',
+					'message' => Funcs::trans('A system error has occurred. Please try again later or contact the administrator.', null, true),
 					'code'    => 500,
-					'status'  => 'Lỗi hệ thống',
+					'status'  => Funcs::trans('System error', null, true),
 				]);
 				exit;
 			}
@@ -118,9 +118,9 @@ class ORMMappingException extends BaseException {
 
 			// Sử dụng wp_die.
 			wp_die(
-				'<h1>ERROR: 500 - Lỗi hệ thống</h1>' .
-				'<p>Đã xảy ra lỗi hệ thống. Vui lòng thử lại sau hoặc liên hệ quản trị viên.</p>',
-				'ERROR: 500 - Lỗi hệ thống',
+				'<h1>ERROR: 500 - ' . Funcs::trans('System error', null, true) . '</h1>' .
+				'<p>' . Funcs::trans('A system error has occurred. Please try again later or contact the administrator.', null, true) . '</p>',
+				'ERROR: 500 - ' . Funcs::trans('System error', null, true),
 				[
 					'response'  => 500,
 					'back_link' => true,

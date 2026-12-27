@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ERROR: 401 - Chưa xác thực</title>
-    <meta name="description" content="401 Unauthenticated — Bạn chưa đăng nhập hoặc phiên đăng nhập đã hết hạn.">
+    <title>ERROR: 401 - {{ wpsp_trans('Unauthenticated', null, true) }}</title>
+    <meta name="description" content="{{ wpsp_trans('You are not logged in or your session has expired.', null, true) }}">
 
     <style>
 	    :root { --bg: #0f1724; --card: #0b1220; --accent: #ffb84d; --muted: rgba(255, 255, 255, 0.65); --glass: rgba(255, 255, 255, 0.04); --radius: 14px; font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial; } * { box-sizing: border-box } html, body { height: 100% } body { margin: 0; background: linear-gradient(180deg, #061024 0%, #081428 60%); color: #fff; display: flex; align-items: center; justify-content: center; padding: 24px; } .card { width: 100%; max-width: 900px; background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); border-radius: var(--radius); padding: 32px; box-shadow: 0 8px 30px rgba(2,6,23,0.6), inset 0 1px 0 rgba(255,255,255,0.02); display: grid; grid-template-columns: 1fr 420px; gap: 28px; align-items: center; } @media (max-width: 880px) { .card { grid-template-columns:1fr; padding: 22px } } .code-badge { display: inline-flex; align-items: center; gap: 10px; font-size: 30px; padding: 10px 20px; background: var(--glass); border-radius: 14px; font-weight: 600; color: var(--accent); width: max-content; } h1 { margin: 16px 0 25px 0; font-size: 42px; line-height: 1; letter-spacing: -0.02em; } p.lead { margin: 0 0 20px 0; color: var(--muted); font-size: 16px } .actions { display: flex; gap: 12px; flex-wrap: wrap } .btn { display: inline-flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 10px; font-weight: 600; text-decoration: none; background: transparent; border: 1px solid rgba(255,255,255,0.1); color: inherit; transition: transform .12s ease, box-shadow .12s ease; } .btn:active { transform: translateY(1px) } .btn-primary { background: linear-gradient(90deg, var(--accent), #ffd27f); color: #0b1017; border: 0 } .btn-ghost { background: transparent } .meta { color: var(--muted); font-size: 13px; margin-top: 20px } .ill { display: flex; align-items: center; justify-content: center; padding: 18px; border-radius: 12px; background: radial-gradient(circle at 20% 10%, rgba(255,184,77,0.08), transparent 20%), rgba(255,255,255,0.01); box-shadow: inset 0 1px 0 rgba(255,255,255,0.02); } .svg-wrap { max-width: 320px; width: 100% } footer.small { margin-top: 18px; color: rgba(255,255,255,0.4); font-size: 12px } .hint { margin-top: 14px; background: rgba(255,255,255,0.02); padding: 10px 12px; border-radius: 8px; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, "Roboto Mono", monospace; font-size: 13px; }
@@ -15,17 +15,17 @@
     <section>
         <div class="code-badge">ERROR: 401</div>
 
-        <h1 id="title">Chưa xác thực</h1>
-        <p class="lead">{{ $message ?? 'Bạn chưa đăng nhập hoặc phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại để tiếp tục.' }}</p>
+        <h1 id="title">{{ wpsp_trans('Unauthenticated', null, true) }}</h1>
+        <p class="lead">{{ $message ?? wpsp_trans('You are not logged in or your session has expired. Please log in again to continue.', null, true) }}</p>
 
         <div class="actions">
-            <a class="btn btn-primary" href="/login">Đăng nhập lại</a>
-            <a class="btn btn-ghost" href="/">Trang chủ</a>
+            <a class="btn btn-primary" href="/login">{{ wpsp_trans('Log in again', null, true) }}</a>
+            <a class="btn btn-ghost" href="/">{{ wpsp_trans('Home page', null, true) }}</a>
         </div>
 
-        <div class="meta">Nếu bạn vừa đăng xuất hoặc token hết hạn, hãy đăng nhập lại để truy cập tài nguyên này.</div>
+        <div class="meta">{{ wpsp_trans('If you have just logged out or your token has expired, log in again to access this resource.', null, true) }}</div>
 
-        <footer class="small">Mã lỗi: <strong>401 — Unauthenticated</strong> · Thời gian: <span id="ts">--:--</span></footer>
+        <footer class="small">{{ wpsp_trans('Error code:', null, true) }} <strong>401 — Unauthenticated</strong> · {{ wpsp_trans('Time:', null, true) }} <span id="ts">--:--</span></footer>
     </section>
 
     <aside class="ill" aria-hidden="true">

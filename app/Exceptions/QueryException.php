@@ -109,7 +109,7 @@ class QueryException extends BaseException {
 						],
 					],
 //					'message' => $this->getMessage(),
-					'message' => 'Đã xảy ra lỗi hệ thống. Vui lòng thử lại sau hoặc liên hệ quản trị viên.',
+					'message' => Funcs::trans('A system error has occurred. Please try again later or contact the administrator.', null, true),
 				], 500);
 			}
 
@@ -138,8 +138,8 @@ class QueryException extends BaseException {
 
 			// Sử dụng wp_die.
 			wp_die(
-				'<h1>ERROR: 500 - Lỗi truy vấn cơ sở dữ liệu</h1><p>' . esc_html($this->getMessage()) . '</p>',
-				'ERROR: 500 - Lỗi truy vấn cơ sở dữ liệu',
+				'<h1>ERROR: 500 - ' . Funcs::trans('Database query error', null, true) . '</h1><p>' . esc_html($this->getMessage()) . '</p>',
+				'ERROR: 500 - ' . Funcs::trans('Database query error', null, true),
 				[
 					'response'  => 500,
 					'back_link' => true,
@@ -151,8 +151,8 @@ class QueryException extends BaseException {
 		else {
 			// Sử dụng wp_die.
 			wp_die(
-				'<h1>ERROR: 500 - Lỗi truy vấn cơ sở dữ liệu</h1><p>Đã xảy ra lỗi hệ thống. Vui lòng thử lại sau hoặc liên hệ quản trị viên.</p>',
-				'ERROR: 500 - Lỗi truy vấn cơ sở dữ liệu',
+				'<h1>ERROR: 500 - ' . Funcs::trans('Database query error', null, true) . '</h1><p>' . Funcs::trans('A system error has occurred. Please try again later or contact the administrator.', null, true) . '</p>',
+				'ERROR: 500 - ' . Funcs::trans('Database query error', null, true),
 				[
 					'response'  => 500,
 					'back_link' => true,

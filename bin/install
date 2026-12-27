@@ -251,7 +251,7 @@ fwrite(STDOUT, green("The .env file created successfully.\n"));
 /**
  * Đổi tên của bản mẫu trong nội dung file, rồi đổi tên file và thư mục.
  */
-$filePaths = array_map(fn($file) => __DIR__ . '/../' . $file, ['ArtisanHelpers.php', 'uninstall.php', 'artisan', 'ide.json', 'package.json', 'mix-manifest.json']);
+$filePaths = array_map(fn($file) => __DIR__ . '/../' . $file, ['ArtisanHelpers.php', 'uninstall.php', 'WPSP.php', 'artisan', 'ide.json', 'package.json', 'mix-manifest.json']);
 foreach ($templateDirs as $templateDir) {
 	$filePaths = array_merge($filePaths, is_dir(__DIR__ . "/../$templateDir") ? getDirContents(__DIR__ . "/../$templateDir") : []);
 }
@@ -312,6 +312,7 @@ $filePaths = [
 	'/../bootstrap/app.php',
 	'/../bootstrap/plugin.php',
 	'/../bootstrap/providers.php',
+	'/../public/index.php',
 ];
 foreach ($filePaths as $filePath) {
 	$realPath = __DIR__ . $filePath;
@@ -410,10 +411,9 @@ $composerContent = preg_replace('/Helpers\.php/', $prefixEnv . 'Helpers_' . $tim
 file_put_contents(__DIR__ . '/../composer.json', $composerContent);
 
 // Replace in "scoper.inc.php" file.
-//$scoperContent = file_get_contents(__DIR__ . '/../scoper.inc.php');
-//$scoperContent = preg_replace('/wpsp-bundled/iu', $projectDirName . '-bundled', $scoperContent);
-//$scoperContent = preg_replace('/WPSP/iu', $rootNamespace, $scoperContent);
-//file_put_contents(__DIR__ . '/../scoper.inc.php', $scoperContent);
+$scoperContent = file_get_contents(__DIR__ . '/../scoper.inc.php');
+$scoperContent = str_replace(['wpsp-bundled', 'WPSPVendor'], [$projectDirName . '-bundled', str_replace('\\', '', $rootNamespace) . 'Vendor'], $scoperContent);
+file_put_contents(__DIR__ . '/../scoper.inc.php', $scoperContent);
 
 /**
  * ---

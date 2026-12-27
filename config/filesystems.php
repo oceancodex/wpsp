@@ -42,9 +42,10 @@ return [
         'public' => [
             'driver'     => 'local',
             'root'       => Funcs::instance()->_getStoragePath('app/public'),
-            // storage:link tạo liên kết trong public/ của plugin, không phải ở gốc tên miền của WordPress.
+            // Storage nằm trong wp-content/uploads nên mở được ngay, không cần storage:link.
+            // Storage nằm trong plugin: storage:link tạo liên kết trong public/ của plugin, không phải ở gốc tên miền.
             // Không có WordPress (chạy từ public/index.php, PHPUnit) thì dùng địa chỉ trong .env.
-            'url'        => (!defined('WPSP_ORIGINAL_START') && function_exists('plugin_dir_url')
+            'url'        => Funcs::instance()->_getStorageUrl('app/public') ?? (!defined('WPSP_ORIGINAL_START') && function_exists('plugin_dir_url')
                 ? Funcs::instance()->_getPublicUrl()
                 : rtrim(env('WPSP_APP_URL_FROM_PUBLIC') ?: env('WPSP_APP_URL', 'http://localhost'), '/')) . '/storage',
             'visibility' => 'public',

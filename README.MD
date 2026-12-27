@@ -67,7 +67,20 @@ Go to the Plugins menu in `/wp-admin` to activate your: `My New Plugin` plugin.
 
 Most Laravel packages work after `composer require`. Some of them need one more step:
 
-- **Packages with their own URLs** (Livewire, Telescope, MCP...): add the URL patterns to `package_routes` in `config/app.php`.
+- **Packages with their own URLs** (Livewire, Telescope, MCP...): WordPress does not know these URLs, so they must be listed in `package_routes` in `config/app.php`. The common ones are already there and do nothing until the package is installed. For any other package, run `php artisan route:list --only-vendor` and add its URLs:
+
+  ```php
+  'package_routes' => [
+      'livewire*',                       // Everyone. The package checks the request itself.
+      'telescope*' => 'manage_options',  // Only WordPress users with this capability.
+      'graphiql*'  => false,             // Turned off.
+  ],
+  ```
+
+  - Dashboards such as Telescope, Horizon, Pulse and Log Viewer also have their own check outside of the `local` environment. Allow your administrators in it, e.g. `Gate::define('viewTelescope', fn($user = null) => current_user_can('manage_options'));`.
+  - Packages whose routes use the `auth` middleware (Laravel Filemanager...) need a user logged in to Laravel. Change the middleware in the config of the package if you want to rely on the WordPress capability only.
+  - If you change the URL of a package in its config, change it in `package_routes` too. When several WPSP plugins on the same site use the same package, give each one its own URL.
+  - Use a URL other than `admin` for a Filament panel and other than `login` for Fortify: WordPress uses them.
 - **Private and presence channels** (Reverb, Pusher, Ably with Laravel Echo): add `'broadcasting/*'` to `package_routes` so that Echo can call `/broadcasting/auth`. Define the channels in `routes/original/channels.php`. `install:broadcasting` creates `routes/channels.php`, which is not loaded: move its content. If several WPSP plugins on the same site use broadcasting, give yours its own address: add `Broadcast::routes(['prefix' => 'my-new-plugin'])` to `routes/original/web.php`, use `'my-new-plugin/broadcasting/*'` in `package_routes` and set `authEndpoint: '/my-new-plugin/broadcasting/auth'` in Laravel Echo.
 - **Packages that translate their messages in PHP** (Filament, Laravel Permission...): set `PACKAGE_TRANSLATIONS=true` (with your environment prefix, e.g. `MNP_PACKAGE_TRANSLATIONS=true`) in `.env`. Inside WordPress, `__()` belongs to WordPress and fails when a package passes an array to it. In your own code, keep using `Funcs::trans()`. The list is rebuilt whenever Composer changes the packages; you can also run `php artisan package:translations`.
 - **Installers** (`fortify:install`, `telescope:install`...): the published files are moved from the `App\` namespace to your plugin's namespace automatically. Check the class names they use, e.g. the user model is `UsersModel`, not `User`. If a published config reads `env('DB_CONNECTION')` (Telescope), change it to your plugin's variable, e.g. `env('MNP_DB_CONNECTION')`.
@@ -84,7 +97,54 @@ The plugin folder contains files that must not be downloadable, such as `.env` a
 location ~ ^/wp-content/plugins/my-new-plugin/(?!public/|resources/views/blocks/build/) {
 	deny all;
 }
+
+location ~ ^/wp-content/uploads/my-new-plugin/(?!app/public/) {
+	deny all;
+}
 ```
+
+The second rule protects the storage folder, see below. Its name is the short name of your project (`mnp` in the example above): replace `my-new-plugin` in this rule with it.
+
+### Data on your users' sites
+
+- **Files** are stored in `wp-content/uploads/<short name>` (uploads, logs, cache, sessions), because WordPress deletes the whole plugin folder on every update. To use another folder, change `storagePath()` in `WPSP.php`. On Apache and LiteSpeed the folder is protected by its own `.htaccess`; only `app/public` can be opened in a browser.
+- **Tables** are created when the plugin is activated and updated when a new version is installed (migrations run once per version). If it fails, administrators see a notice and the plugin tries again a few minutes later. Set `DB_AUTO_MIGRATE=false` (with your environment prefix) to run the migrations yourself.
+- **Application key:** each site creates its own key and keeps it in the database, so the key in your `.env` cannot be used to forge links or cookies on your users' sites. To set it by hand, define `MNP_APP_KEY` in `wp-config.php`. To replace it, run `php artisan key:generate --site`: users are logged out and data encrypted with the old key can no longer be read. `APP_KEY_PER_SITE=false` always uses the key in `.env`.
+- **Configuration:** `.env` belongs to the plugin folder, so an update replaces it with yours. Save the settings of a site in the database, not in `.env`.
+- **Uninstall:** files and data are deleted only if the user chose to delete the data when deactivating the plugin.
+
+### Package your plugin with PHP-Scoper
+
+Two plugins that ship different versions of the same package cannot run on the same site: PHP loads each class only once, so one of them breaks. [PHP-Scoper](https://github.com/humbug/php-scoper) solves this by giving every class in `vendor` a prefix of its own. The included `scoper.inc.php` is ready to use: the prefix list is built from your `vendor` folder, so you do not need to edit it when you add packages. WordPress, WooCommerce and other plugins keep their names.
+
+Install PHP-Scoper once, outside of your plugin:
+
+```
+composer global require humbug/php-scoper
+```
+
+Then, for every release, run these commands in the plugin folder:
+
+```
+composer install --no-dev --optimize-autoloader
+```
+
+```
+php -d memory_limit=-1 "$(composer global config bin-dir --absolute --quiet)/php-scoper" add-prefix --force
+```
+
+```
+composer dump-autoload --working-dir=../my-new-plugin-bundled --classmap-authoritative --no-dev --no-scripts
+```
+
+The result is in `wp-content/plugins/my-new-plugin-bundled`. Test it (activate it instead of the original plugin, never both), then rename the folder to `my-new-plugin` and zip it. Run `composer install` again to get your development packages back.
+
+- Development files, caches, logs and uploaded files are left out. The application key is removed from `.env`, because every website creates its own (set one yourself if you serve `public/index.php` on its own domain without WordPress); check that the file contains nothing else that your users must not see.
+- The packaged plugin needs at least the PHP version that Composer chose the packages for. To support PHP 8.3 while you develop on a newer version, run `composer config platform.php 8.3.0` and then `composer update` before you package.
+- Always run all three commands. Do not run `composer install` or `composer update` in the packaged folder.
+- Queued jobs and cached objects contain class names. Before you switch a website between the original and the packaged plugin, let the queue finish and clear the cache of the plugin.
+- In Blade views, write the full name of Laravel classes (`\Illuminate\Support\Str`) or import them with `@use`. Short aliases such as `Str::` are shared by the whole site.
+- In strings that are built from pieces, PHP-Scoper cannot always see a class name. If a class is not found in the packaged plugin, use `Example::class` instead of a string.
 ___
 Docs: https://docs.oceancodex.com/tai-lieu/wpsp-wordpress-starter-plugin
 

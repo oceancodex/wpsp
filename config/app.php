@@ -122,11 +122,20 @@ return [
     | to a random, 32 character string to ensure that all encrypted values
     | are secure. You should do this prior to deploying the application.
     |
+    | Khoá trong .env đi kèm tệp zip phát hành, nên ai có tệp zip cũng biết. Vì vậy mỗi website tự tạo khoá riêng và
+    | giữ trong CSDL (option "wpsp_app_key"); muốn tự đặt thì khai báo hằng WPSP_APP_KEY trong wp-config.php.
+    | Khoá trong .env chỉ dùng khi chạy không có WordPress (public/index.php, PHPUnit).
+    |
+    | WPSP_APP_KEY_PER_SITE=false: luôn dùng khoá trong .env. Chỉ nên tắt khi plugin chạy trên một website của riêng bạn,
+    | hoặc khi plugin đã phát hành đang có dữ liệu mã hoá bằng khoá cũ.
+    |
     */
 
 	'cipher' => 'AES-256-CBC',
 
-	'key' => env('WPSP_APP_KEY'),
+	'key' => env('WPSP_APP_KEY_PER_SITE', true)
+		? \WPSP\Funcs::instance()->_siteAppKey(env('WPSP_APP_KEY'))
+		: env('WPSP_APP_KEY'),
 
 	'previous_keys' => [
 		...array_filter(
@@ -157,15 +166,81 @@ return [
     | Package Routes
     |--------------------------------------------------------------------------
     |
-    | Laravel packages (Livewire, MCP, Telescope...) register their own routes
-    | in the Laravel router, which WordPress does not know about. List the URL
-    | patterns that should be handled by Laravel. Nothing is exposed by default.
+    | Package Laravel (Livewire, Telescope, MCP...) tự đăng ký địa chỉ trong Router
+    | của Laravel, WordPress không biết nên trả 404. Địa chỉ nào khớp danh sách này
+    | thì được chuyển cho Laravel xử lý, địa chỉ khác vẫn là của WordPress.
     |
-    | Example: ['livewire*', 'mcp/*', 'broadcasting/*']
+    | Mỗi dòng là một trong hai dạng:
+    |   'livewire*'                       Ai cũng truy cập được, package tự kiểm tra quyền.
+    |   'telescope*' => 'manage_options'  Chỉ user WordPress có quyền này. Chưa đăng nhập
+    |                                     thì được đưa tới trang đăng nhập của WordPress.
+    |
+    | Các dòng đang bật chỉ có tác dụng khi package đã được cài. Package không có ở đây:
+    | chạy "php artisan route:list --only-vendor" để xem địa chỉ của nó rồi thêm vào.
+    | Đổi địa chỉ trong config của package (vd: telescope.path) thì sửa cả dòng ở đây.
+    |
+    | Vài plugin WPSP cùng dùng một package thì plugin nạp trước nhận hết request:
+    | hãy đặt cho mỗi plugin một địa chỉ riêng trong config của package.
     |
     */
 
-	'package_routes' => [],
+	'package_routes' => [
+
+		// --- Giao diện ---
+		'livewire*',                                    // Livewire 3 (livewire/...) và 4 (livewire-<mã>/...)
+		'flux/*',                                       // Flux UI
+		'filament/*',                                   // Filament: tải tệp export, import
+		'filemanager*'           => 'upload_files',     // UniSharp Laravel Filemanager
+
+		// --- API ---
+		'graphql',                                      // Lighthouse
+		'mcp/*',                                        // Laravel MCP
+		'.well-known/oauth-*',                          // Laravel MCP dùng OAuth
+		'oauth/*',                                      // Passport, Laravel MCP dùng OAuth
+		'stripe/*',                                     // Cashier (Stripe): webhook, trang xác nhận thanh toán
+		'paddle/*',                                     // Cashier (Paddle): webhook
+
+		// --- Công cụ quản trị: lộ dữ liệu của website nếu mở cho mọi người ---
+		'telescope*'             => 'manage_options',   // Telescope
+		'horizon*'               => 'manage_options',   // Horizon
+		'pulse*'                 => 'manage_options',   // Pulse
+		'log-viewer*'            => 'manage_options',   // Opcodes Log Viewer
+		'graphiql*'              => 'manage_options',   // GraphiQL
+		'nova*'                  => 'manage_options',   // Nova: nova, nova-api, nova-vendor
+
+		// --- Tài liệu API: đổi thành null nếu muốn ai cũng xem được ---
+		'docs'                   => 'manage_options',   // Scribe, L5 Swagger
+		'docs.*'                 => 'manage_options',   // Scribe: docs.postman, docs.openapi
+		'docs/*'                 => 'manage_options',   // Scramble: docs/api; L5 Swagger: docs/asset
+		'api/documentation'      => 'manage_options',   // L5 Swagger
+		'api/oauth2-callback'    => 'manage_options',   // L5 Swagger
+
+		// --- Công cụ lập trình ---
+		'_debugbar/*',                                 // Debugbar: chỉ có khi bật debug, tự kiểm tra IP. Đặt WPSP_DEBUGBAR_ROUTE_DOMAIN="" trong .env.
+		'clockwork*'             => 'manage_options',   // Clockwork
+		'__clockwork/*'          => 'manage_options',   // Clockwork
+		'_ignition/*'            => 'manage_options',   // Ignition
+		'_boost/*'               => 'manage_options',   // Boost
+
+		/**
+		 * Các địa chỉ dưới đây có sẵn trong mọi plugin WPSP hoặc dễ trùng với WordPress, nên chỉ bật khi cần.
+		 */
+
+		// 'broadcasting/*',                            // Kênh private, presence của Laravel Echo. Xem README khi có nhiều plugin.
+		// 'sanctum/csrf-cookie',                       // Sanctum cho SPA
+		// 'storage/*',                                 // Storage::disk('local')->temporaryUrl(). Nên đặt "url" riêng cho disk, vd: '/wpsp-files'.
+		// 'up',                                        // Kiểm tra plugin còn chạy (health check)
+
+		// Panel của Filament: dùng địa chỉ khác "admin" (WordPress chuyển /admin tới wp-admin), vd: ->path('my-panel').
+		// 'my-panel*',
+
+		// Fortify, Passkeys: WordPress đã dùng /login. Đặt 'prefix' => 'account' trong config/fortify.php rồi bật dòng dưới.
+		// 'account/*', 'passkeys/*', 'user/passkeys*',
+
+		// Route của chính plugin trong routes/original/web.php và api.php, vd: Route::get('my-app/{page}', ...).
+		// 'my-app*',
+
+	],
 
     /*
     |--------------------------------------------------------------------------

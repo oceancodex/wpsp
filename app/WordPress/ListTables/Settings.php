@@ -265,7 +265,7 @@ class Settings extends BaseListTable {
 	public function get_sortable_columns() {
 		return [
 			'id'    => ['id', false],
-			'label' => ['label', false],
+			'label' => ['value', false], // Cột "label" lấy từ cột "value" trong database.
 			'key'   => ['key', false],
 		];
 	}
@@ -324,6 +324,23 @@ class Settings extends BaseListTable {
 	 */
 	public function get_data() {
 		try {
+			// Đang tìm kiếm: hiện danh sách phẳng, vì dòng khớp có thể nằm dưới một dòng cha không khớp.
+			if ($this->search) {
+				$keyword = '%' . addcslashes($this->search, '\\%_') . '%';
+				$model   = SettingsModel::query()->where(function($query) use ($keyword) {
+					$query->where('key', 'like', $keyword)->orWhere('value', 'like', $keyword);
+				});
+
+				$this->total_items = $model->count();
+
+				return $model->orderBy($this->orderby, $this->order)
+					->skip(($this->paged - 1) * $this->itemsPerPage)
+					->take($this->itemsPerPage)
+					->get()
+					->map(fn($setting) => ['id' => $setting->id, 'label' => $setting->value, 'model' => $setting])
+					->all();
+			}
+
 //			$model = SettingsModel::query();
 			$data  = SettingsModel::hierarchyPaginate(
 				$this->itemsPerPage,

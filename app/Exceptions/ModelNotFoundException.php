@@ -63,8 +63,8 @@ class ModelNotFoundException extends \Illuminate\Database\Eloquent\ModelNotFound
 
 		// Sử dụng wp_die.
 		wp_die(
-			'<h1>ERROR: 404 - Không tìm thấy bản ghi</h1><p>' . esc_html($message) . '</p>',
-			'ERROR: 404 - Không tìm thấy bản ghi',
+			'<h1>ERROR: 404 - ' . Funcs::trans('Record not found', null, true) . '</h1><p>' . esc_html($message) . '</p>',
+			'ERROR: 404 - ' . Funcs::trans('Record not found', null, true),
 			[
 				'response'  => 404,
 				'back_link' => true,
@@ -95,9 +95,9 @@ class ModelNotFoundException extends \Illuminate\Database\Eloquent\ModelNotFound
 
 	public function buildDefaultMessage($modelName) {
 		if ($modelName) {
-			return "Không tìm thấy dữ liệu cho {$modelName}.";
+			return Funcs::trans('No data found for :model.', ['model' => $modelName], true);
 		}
-		return "Không tìm thấy bản ghi yêu cầu.";
+		return "' . Funcs::trans('The requested record was not found.', null, true) . '";
 	}
 
 }

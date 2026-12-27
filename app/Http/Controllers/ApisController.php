@@ -276,7 +276,7 @@ class ApisController extends BaseController {
 
 			return back()
 				->withErrors([
-					'login' => 'Thông tin đăng nhập không đúng.'
+					'login' => Funcs::trans('Incorrect login details.', null, true)
 				])
 				->withInput();
 		}

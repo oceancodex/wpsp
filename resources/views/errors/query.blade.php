@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ERROR: 500 - Lỗi truy vấn cơ sở dữ liệu</title>
+    <title>ERROR: 500 - {{ wpsp_trans('Database query error', null, true) }}</title>
     <style>
 		:root {
 			--error-color: #dc3545;
@@ -108,8 +108,8 @@
 <body>
 
 <div class="error-container">
-    <h1>ERROR: 500 - Lỗi truy vấn cơ sở dữ liệu</h1>
-    <p class="sub-title">Ứng dụng đang ở chế độ debug, hiển thị thông tin truy vấn chi tiết.</p>
+    <h1>ERROR: 500 - {{ wpsp_trans('Database query error', null, true) }}</h1>
+    <p class="sub-title">{{ wpsp_trans('The application is in debug mode, so the details of the query are shown.', null, true) }}</p>
 
 	<hr/>
 
@@ -150,7 +150,7 @@
         @endif
     </ul>
 
-    <a href="javascript:history.back()" class="back-btn">← Quay lại</a>
+    <a href="javascript:history.back()" class="back-btn">← {{ wpsp_trans('Go back', null, true) }}</a>
 </div>
 
 </body>

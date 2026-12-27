@@ -106,3 +106,207 @@ msgstr "Tôi không cần dùng nữa"
 
 msgid "Other reason"
 msgstr "Lý do khác"
+
+msgid "Remove"
+msgstr "Xoá"
+
+msgid "You are not logged in or your session has expired."
+msgstr "Bạn chưa đăng nhập hoặc phiên đăng nhập đã hết hạn."
+
+msgid "You do not have permission to access this resource."
+msgstr "Bạn không có quyền truy cập vào tài nguyên này."
+
+msgid "Category:"
+msgstr "Danh mục:"
+
+msgid "Bulk edit"
+msgstr "Chỉnh sửa hàng loạt"
+
+msgid "Choose a file"
+msgstr "Chọn tệp tin"
+
+msgid "Move down"
+msgstr "Di chuyển xuống"
+
+msgid "Move up"
+msgstr "Di chuyển lên"
+
+msgid "The user of this token was not found"
+msgstr "Không tìm thấy user của token"
+
+msgid "The token has expired"
+msgstr "Token đã hết hạn"
+
+msgid "Invalid token"
+msgstr "Token không hợp lệ"
+
+msgid "Invalid Bearer token"
+msgstr "Bearer Token không hợp lệ"
+
+msgid "The Bearer token is missing from the header"
+msgstr "Thiếu Bearer Token trong header"
+
+msgid "Incorrect login details."
+msgstr "Thông tin đăng nhập không đúng."
+
+msgid "Send again"
+msgstr "Gửi lại"
+
+msgid "Did not receive the email?"
+msgstr "Chưa nhận được email?"
+
+msgid "We have sent a verification link to your email address. Please check your inbox and activate your account."
+msgstr "Chúng tôi đã gửi một liên kết xác thực đến địa chỉ email của bạn. Vui lòng kiểm tra email và kích hoạt tài khoản."
+
+msgid "A new verification link has been sent to your email address. Please check your inbox and activate your account."
+msgstr "Một email chứa liên kết xác thực đã được gửi lại đến địa chỉ email của bạn! Vui lòng kiểm tra email và kích hoạt tài khoản."
+
+msgid "Back to the home page"
+msgstr "Quay về trang chủ"
+
+msgid "System error"
+msgstr "Lỗi hệ thống"
+
+msgid "ORM mapping configuration error"
+msgstr "Lỗi cấu hình ORM Mapping"
+
+msgid "ORM configuration error. Please contact the administrator."
+msgstr "Lỗi cấu hình ORM. Vui lòng liên hệ quản trị viên."
+
+msgid "A system error has occurred. Please try again later or contact the administrator."
+msgstr "Đã xảy ra lỗi hệ thống. Vui lòng thử lại sau hoặc liên hệ quản trị viên."
+
+msgid "The application is in debug mode, so the details of the query are shown."
+msgstr "Ứng dụng đang ở chế độ debug, hiển thị thông tin truy vấn chi tiết."
+
+msgid "Database query error"
+msgstr "Lỗi truy vấn cơ sở dữ liệu"
+
+msgid "Data not found."
+msgstr "Không tìm thấy dữ liệu."
+
+msgid "Record not found"
+msgstr "Không tìm thấy bản ghi"
+
+msgid "The requested record was not found."
+msgstr "Không tìm thấy bản ghi dữ liệu theo yêu cầu."
+
+msgid "Invalid data"
+msgstr "Dữ liệu không hợp lệ"
+
+msgid "Please check your data:"
+msgstr "Vui lòng kiểm tra lại dữ liệu theo thông tin bên dưới:"
+
+msgid "Unknown error"
+msgstr "Lỗi không xác định"
+
+msgid "HTTP error"
+msgstr "Lỗi HTTP"
+
+msgid "Time:"
+msgstr "Thời gian:"
+
+msgid "Error code:"
+msgstr "Mã lỗi:"
+
+msgid "Access denied"
+msgstr "Truy cập bị từ chối"
+
+msgid "If you think this is a mistake, check your permissions or contact the administrator."
+msgstr "Nếu bạn cho rằng đây là lỗi, vui lòng kiểm tra quyền truy cập hoặc liên hệ quản trị viên."
+
+msgid "You do not have permission to access this page, or the resource is restricted by the server."
+msgstr "Bạn không có quyền truy cập vào trang này hoặc tài nguyên đã bị giới hạn bởi máy chủ."
+
+msgid "Unauthenticated"
+msgstr "Chưa xác thực"
+
+msgid "Go back"
+msgstr "Quay lại"
+
+msgid "Back to the previous page"
+msgstr "Quay lại trang trước"
+
+msgid "Home page"
+msgstr "Trang chủ"
+
+msgid "Log in again"
+msgstr "Đăng nhập lại"
+
+msgid "If you have just logged out or your token has expired, log in again to access this resource."
+msgstr "Nếu bạn vừa đăng xuất hoặc token hết hạn, hãy đăng nhập lại để truy cập tài nguyên này."
+
+msgid "You are not logged in or your session has expired. Please log in again to continue."
+msgstr "Bạn chưa đăng nhập hoặc phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại để tiếp tục."
+
+msgid "No data found for :model."
+msgstr "Không tìm thấy dữ liệu cho :model."
+
+msgid "The token does not have the ability: :ability"
+msgstr "Token không có quyền: :ability"
+
+msgid "Your account is not verified."
+msgstr "Tài khoản của bạn chưa xác thực."
+
+msgid "Verify it now"
+msgstr "Xác thực ngay"
+
+msgid "Move :name up"
+msgstr "Chuyển :name lên trên"
+
+msgid "Move :name down"
+msgstr "Chuyển :name xuống dưới"
+
+msgid "Toggle panel: :name"
+msgstr "Chuyển đổi bảng điều khiển: :name"
+
+msgid "Block %1$s has not been built. Run %2$s in the plugin folder."
+msgstr "Block %1$s chưa được build. Hãy chạy %2$s trong thư mục plugin."
+
+msgid "Hello :name,"
+msgstr "Xin chào :name,"
+
+msgid "Verify your email address"
+msgstr "Xác thực địa chỉ email"
+
+msgid "Open this link to verify your email address:"
+msgstr "Hãy mở liên kết sau để xác thực địa chỉ email của bạn:"
+
+msgid "The link expires in :minutes minutes. If you did not create an account, ignore this email."
+msgstr "Liên kết có hiệu lực trong :minutes phút. Nếu bạn không đăng ký tài khoản, hãy bỏ qua email này."
+
+msgid "Someone has requested a password reset for your account at :site. If this was not you, ignore this email."
+msgstr "Có người vừa yêu cầu đặt lại mật khẩu cho tài khoản của bạn tại :site. Nếu không phải bạn, hãy bỏ qua email này."
+
+msgid "Open this link to reset your password:"
+msgstr "Để đặt lại mật khẩu, hãy mở liên kết sau:"
+
+msgid "The role \":name\" already exists."
+msgstr "Vai trò \":name\" đã tồn tại."
+
+msgid "The role \":name\" could not be created."
+msgstr "Không tạo được vai trò \":name\"."
+
+msgid "Only roles created here can be deleted, not \":name\"."
+msgstr "Chỉ xoá được vai trò tạo tại đây, không xoá được \":name\"."
+
+msgid "\":name\" is the default role of new members."
+msgstr "\":name\" đang là vai trò mặc định của thành viên mới."
+
+msgid "The role \":name\" still has users. Move them to another role first."
+msgstr "Vai trò \":name\" vẫn còn người dùng, hãy chuyển họ sang vai trò khác trước."
+
+msgid "The capability \":name\" already exists."
+msgstr "Quyền \":name\" đã tồn tại."
+
+msgid "The role \":name\" does not exist."
+msgstr "Vai trò \":name\" không tồn tại."
+
+msgid "Only capabilities created here can be deleted, not \":name\"."
+msgstr "Chỉ xoá được quyền tạo tại đây, không xoá được \":name\"."
+
+msgid "The name must have 2-60 characters: lowercase letters, numbers, \"_\" or \"-\", starting with a letter."
+msgstr "Tên dài 2-60 ký tự, chỉ gồm chữ thường, số, \"_\" hoặc \"-\", bắt đầu bằng chữ."
+
+msgid "Plugin \"%s\" could not update its database tables. It will try again in a few minutes. Error: %s"
+msgstr "Plugin \"%s\" chưa cập nhật được các bảng dữ liệu và sẽ tự thử lại sau ít phút. Lỗi: %s"

@@ -11,7 +11,7 @@ if (defined('WPSP_ORIGINAL_WP') && WPSP_ORIGINAL_WP) {
 	return $app;
 }
 else {
-	return Application::configure(basePath: dirname(__DIR__))
+	$app = Application::configure(basePath: dirname(__DIR__))
 		->withRouting(
 			web     : __DIR__ . '/../routes/original/web.php',
 			api     : __DIR__ . '/../routes/original/api.php',
@@ -28,4 +28,9 @@ else {
 				fn(\Illuminate\Http\Request $request) => $request->is('api/*') || $request->expectsJson(),
 			);
 		})->create();
+
+	// Cùng nơi lưu với khi chạy trong WordPress.
+	$app->useStoragePath(WPSP::instance()->storagePath());
+
+	return $app;
 }

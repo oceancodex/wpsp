@@ -19,16 +19,16 @@
 
     @if(isset($resend) && $resend)
         <div class="form" style="background: #fffed3;">
-            Một email chứa liên kết xác thực đã được gửi lại đến địa chỉ email của bạn! Vui lòng kiểm tra email và kích hoạt tài khoản.
+            {{ wpsp_trans('A new verification link has been sent to your email address. Please check your inbox and activate your account.', null, true) }}
         </div>
     @else
         <div class="form">
-            Chúng tôi đã gửi một liên kết xác thực đến địa chỉ email của bạn. Vui lòng kiểm tra email và kích hoạt tài khoản.
+            {{ wpsp_trans('We have sent a verification link to your email address. Please check your inbox and activate your account.', null, true) }}
         </div>
     @endif
 
     <div class="login-callout">
-        Chưa nhận được email? <a href="{{ wpsp_route('RewriteFrontPages', 'verification.resend', true) }}">Gửi lại</a>.
+        {{ wpsp_trans('Did not receive the email?', null, true) }} <a href="{{ wpsp_route('RewriteFrontPages', 'verification.resend', true) }}">{{ wpsp_trans('Send again', null, true) }}</a>.
     </div>
 
     <div class="footer">

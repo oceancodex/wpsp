@@ -330,6 +330,14 @@ class Permissions extends BaseListTable {
 		try {
 			$model = PermissionModel::query();
 
+			// Lọc theo từ khóa tìm kiếm.
+			if ($this->search) {
+				$keyword = '%' . addcslashes($this->search, '\\%_') . '%';
+				$model->where(function($query) use ($keyword) {
+					$query->where('name', 'like', $keyword)->orWhere('guard_name', 'like', $keyword);
+				});
+			}
+
 			/**
 			 * Cache tổng số lượng bản ghi trong 300s\
 			 * Dùng để tối ưu phân trang (pagination)
@@ -363,12 +371,16 @@ class Permissions extends BaseListTable {
 				$capabilities
 			);
 
-			$this->total_items = count($capabilities);
+			[$items, $this->total_items] = $this->paginateRows($capabilities, [
+				'search'         => $this->search,
+				'search_columns' => ['name'],
+				'orderby'        => $this->orderby,
+				'order'          => $this->order,
+				'paged'          => $this->paged,
+				'per_page'       => $this->itemsPerPage,
+			]);
 
-			$take = $this->itemsPerPage;
-			$skip = ($this->paged - 1) * $take;
-
-			return array_slice($capabilities, $skip, $take);
+			return $items;
 		}
 	}
 

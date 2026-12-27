@@ -50,6 +50,11 @@ if (!defined('WP_UNINSTALL_PLUGIN')) {
 			return;
 		}
 
+		// Option dùng chung cho cả mạng.
+		foreach ((array)($data['network_options'] ?? []) as $option) {
+			delete_site_option($option);
+		}
+
 		// User meta.
 		foreach ((array)($data['user_meta'] ?? []) as $metaKey) {
 			delete_metadata('user', 0, $metaKey, '', true);
@@ -70,6 +75,15 @@ if (!defined('WP_UNINSTALL_PLUGIN')) {
 		foreach ((array)($data['cache_dirs'] ?? []) as $directory) {
 			$path = WP_CONTENT_DIR . '/cache/' . $directory;
 			if (preg_match('/^[\w-]+$/', $directory) && is_dir($path) && $wp_filesystem) {
+				$wp_filesystem->delete($path, true);
+			}
+		}
+
+		// Tệp tải lên, log, session: wp-content/uploads/{tên}. Chỉ xoá thư mục do plugin tạo (có app/ và framework/).
+		$uploads = defined('UPLOADS') && !is_multisite() ? rtrim(ABSPATH . UPLOADS, '/\\') : WP_CONTENT_DIR . '/uploads';
+		foreach ((array)($data['storage_dirs'] ?? []) as $directory) {
+			$path = $uploads . '/' . $directory;
+			if (preg_match('/^[\w-]+$/', $directory) && is_dir($path . '/app') && is_dir($path . '/framework') && $wp_filesystem) {
 				$wp_filesystem->delete($path, true);
 			}
 		}

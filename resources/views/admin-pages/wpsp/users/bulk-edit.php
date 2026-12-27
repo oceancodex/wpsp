@@ -4,7 +4,7 @@
  */
 
 // 1. Thiết lập các biến cấu hình cho layout
-$qe_title = 'Chỉnh sửa hàng loạt';
+$qe_title = wpsp_trans('Bulk edit', null, true);
 
 // 2. Bắt đầu gom nhóm HTML cho $qe_content bằng Output Buffering
 ob_start();

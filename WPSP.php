@@ -70,6 +70,14 @@ class WPSP extends \WPSPCORE\WPSP {
 	 *
 	 */
 
+	/**
+	 * Nơi lưu tệp tải lên, log, session...: wp-content/uploads/wpsp.
+	 * Không để trong thư mục plugin, vì WordPress xoá cả thư mục plugin mỗi lần cập nhật.
+	 */
+	public function storagePath() {
+		return $this->uploadsStoragePath('wpsp');
+	}
+
 //	public function afterSetPaths() {}
 
 //	public function afterBoostrap() {}

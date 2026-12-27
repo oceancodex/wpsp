@@ -25,7 +25,7 @@
 						@yield('qe_save_button_label', 'Save changes')
 					@endif
 				</button>
-				<button type="button" class="button button-secondary cancelled">Hủy</button>
+				<button type="button" class="button button-secondary cancelled">{{ wpsp_trans('Cancel', null, true) }}</button>
 			</div>
 		</div>
 	</div>

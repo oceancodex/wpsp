@@ -326,6 +326,14 @@ class ActivityLogListTable extends BaseListTable {
 		try {
 			$model = ActivityModel::query();
 
+			// Lọc theo từ khóa tìm kiếm.
+			if ($this->search) {
+				$keyword = '%' . addcslashes($this->search, '\\%_') . '%';
+				$model->where(function($query) use ($keyword) {
+					$query->where('log_name', 'like', $keyword)->orWhere('description', 'like', $keyword);
+				});
+			}
+
 			/**
 			 * Cache tổng số lượng bản ghi trong 300s\
 			 * Dùng để tối ưu phân trang (pagination)
@@ -350,12 +358,16 @@ class ActivityLogListTable extends BaseListTable {
 				];
 			}, $users);
 
-			$this->total_items = count($users);
+			[$items, $this->total_items] = $this->paginateRows($users, [
+				'search'         => $this->search,
+				'search_columns' => ['log_name', 'description'],
+				'orderby'        => $this->orderby,
+				'order'          => $this->order,
+				'paged'          => $this->paged,
+				'per_page'       => $this->itemsPerPage,
+			]);
 
-			$take = $this->itemsPerPage;
-			$skip = ($this->paged - 1) * $take;
-
-			return array_slice($users, $skip, $take);
+			return $items;
 		}
 	}
 

@@ -16,13 +16,6 @@ define('WPSP_ORIGINAL_WP', false);
  */
 define('WPSP_ORIGINAL_START', microtime(true));
 
-/**
- * ---
- * Determine if the application is in maintenance mode...
- */
-if (file_exists($maintenance = __DIR__.'/../storage/framework/maintenance.php')) {
-    require $maintenance;
-}
 
 /**
  * ---
@@ -37,6 +30,14 @@ if (defined('WPSP_ORIGINAL_WP') && WPSP_ORIGINAL_WP) {
  * Register the Composer autoloader...
  */
 require __DIR__.'/../vendor/autoload.php';
+
+/**
+ * ---
+ * Determine if the application is in maintenance mode...
+ */
+if (file_exists($maintenance = \WPSP\WPSP::instance()->storagePath() . '/framework/maintenance.php')) {
+    require $maintenance;
+}
 
 /**
  * ---
