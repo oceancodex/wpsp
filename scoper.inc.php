@@ -232,8 +232,9 @@ return [
 			// Tệp chỉ dùng khi lập trình.
 			->notPath('~^(bin|tests|vendor/bin|public/(\.osp|localwp|node))/~')
 			->notPath('~^(scoper\.inc\.php|phpunit\.xml|composer\.lock|package(-lock)?\.json|tsconfig\.json|vite\.config\.mjs|webpack\.mix\.js|ide\.json|\.npmrc|\.env\.example|\.gitignore|\.gitattributes|\.phpunit\.result\.cache|\.wpsp-routes\.json)$~')
-			// Cache, log và tệp tải lên trên máy lập trình. Giữ .gitkeep để có đủ thư mục.
-			->notPath('~^(storage|bootstrap/cache)/(?!.*\.gitkeep$)~')
+			// Cache, log và tệp tải lên trên máy lập trình. Giữ .gitkeep để có đủ thư mục, và danh sách migration của
+			// package (package-migrations.php): website của khách cần nó để tạo bảng.
+			->notPath('~^(storage|bootstrap/cache)/(?!(.*\.gitkeep|package-migrations\.php)$)~')
 			->notPath('~^database/.*\.sqlite$~')
 			// Tệp mẫu của các lệnh make:*. Laravel vẫn cần hai tệp này khi chạy thật.
 			->notPath('~(?<!/facade|/maintenance-mode)\.stub$~'),

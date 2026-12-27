@@ -336,6 +336,16 @@ foreach ($filePaths as $filePath) {
 }
 
 /**
+ * Tên plugin trong "config/app.php", hiện ở tiêu đề trang, tab Database, chân email...
+ */
+$appConfigPath = __DIR__ . '/../config/app.php';
+file_put_contents($appConfigPath, str_replace(
+	"'WPSP Framework - WordPress Starter Plugin'",
+	"'" . addcslashes($projectName, "'\\") . "'",
+	file_get_contents($appConfigPath)
+));
+
+/**
  * Bulk replace root namespace in all files.
  */
 $filePaths = [];

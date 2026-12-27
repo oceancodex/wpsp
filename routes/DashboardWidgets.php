@@ -26,14 +26,17 @@ class DashboardWidgets {
 	 */
 
 	public function actions() {
-		add_action('wp_dashboard_setup', function() {
-			// Remove Welcome panel.
-			remove_action('welcome_panel', 'wp_welcome_panel');
-
-			// Remove all Dashboard widgets.
-			global $wp_meta_boxes;
-			unset($wp_meta_boxes['dashboard']);
-		}, 20);
+		// Bỏ chú thích để chỉ giữ lại widget của plugin này trên Dashboard.
+		// Đoạn này xoá mọi widget đăng ký trước priority 20, kể cả của WordPress, của plugin khác và widget của bạn:
+		// widget muốn giữ thì đăng ký với ['priority' => 30].
+//		add_action('wp_dashboard_setup', function() {
+//			// Remove Welcome panel.
+//			remove_action('welcome_panel', 'wp_welcome_panel');
+//
+//			// Remove all Dashboard widgets.
+//			global $wp_meta_boxes;
+//			unset($wp_meta_boxes['dashboard']);
+//		}, 20);
 	}
 
 	public function filters() {}
