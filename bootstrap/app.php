@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Foundation\Application;
+use Illuminate\Foundation\Bootstrap\LoadConfiguration;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use WPSP\WPSP;
@@ -31,6 +32,9 @@ else {
 
 	// Cùng nơi lưu với khi chạy trong WordPress.
 	$app->useStoragePath(WPSP::instance()->storagePath());
+
+	// Laravel đổi múi giờ của PHP theo config('app.timezone'): trả lại UTC, giống khi chạy trong WordPress.
+	$app->afterBootstrapping(LoadConfiguration::class, fn() => date_default_timezone_set('UTC'));
 
 	return $app;
 }

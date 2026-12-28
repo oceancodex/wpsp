@@ -88,14 +88,19 @@ return [
     | Application Timezone
     |--------------------------------------------------------------------------
     |
-    | The timezone used to display dates and to run the schedule. PHP itself and
-    | the database always stay in UTC, because WordPress and the other plugins
-    | need it. To display a date in this timezone:
+    | The timezone used to display dates and to run the schedule. Leave
+    | WPSP_APP_TIMEZONE empty to use the timezone chosen in WordPress settings
+    | (UTC when WordPress is not loaded). PHP itself and the database always
+    | stay in UTC, because WordPress and the other plugins need it.
+    | To display a date in this timezone:
     | $model->created_at->timezone(config('app.timezone'))
     |
     */
 
-    'timezone' => env('WPSP_APP_TIMEZONE', 'UTC'),
+    'timezone' => env('WPSP_APP_TIMEZONE') ?: 'UTC',
+
+	// WPSP_APP_TIMEZONE để trống: dùng múi giờ trong Cài đặt → Tổng quan của WordPress.
+	'timezone_from_wordpress' => !env('WPSP_APP_TIMEZONE'),
 
     /*
     |--------------------------------------------------------------------------
