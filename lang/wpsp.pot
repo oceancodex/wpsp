@@ -150,6 +150,12 @@ msgstr ""
 msgid "Incorrect login details."
 msgstr ""
 
+msgid "The request did not come from this website."
+msgstr ""
+
+msgid "Your session has expired. Reload the page and try again."
+msgstr ""
+
 msgid "Send again"
 msgstr ""
 

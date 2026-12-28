@@ -171,7 +171,7 @@ class Funcs extends \WPSPCORE\Funcs {
 	 * @return \Illuminate\Cache\RateLimiter|null
 	 */
 	public static function rateLimiter() {
-		return RateLimiter::instance()->getFacade();
+		return RateLimiter::wpspInstance()->getFacade();
 	}
 
 	/**

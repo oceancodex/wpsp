@@ -9,6 +9,7 @@ use WPSP\App\Http\Controllers\ApisController;
 use WPSP\App\Http\Middleware\ApiTokenAuthentication;
 use WPSP\App\Http\Middleware\AuthenticationMiddleware;
 use WPSP\App\Http\Middleware\SanctumMiddleware;
+use WPSP\App\Http\Middleware\VerifyWpNonce;
 use WPSPCORE\App\Routes\Apis\ApisRouteTrait;
 
 class Apis {
@@ -35,10 +36,10 @@ class Apis {
 					Route::post('test-keep-login', [ApisController::class, 'testKeepLogin'])->name('test-keep-login');
 //				});
 				Route::post('login', [ApisController::class, 'login'])->middleware('throttle:10,1,wpsp-login')->name('login');
-				Route::post('register', [ApisController::class, 'register'])->name('register');
-				Route::post('logout', [ApisController::class, 'logout'])->name('logout');
-				Route::post('forgot-password', [ApisController::class, 'forgotPassword'])->name('forgot_password');
-				Route::post('reset-password', [ApisController::class, 'resetPassword'])->name('reset_password');
+				Route::post('register', [ApisController::class, 'register'])->middleware([VerifyWpNonce::class, 'throttle:5,1,wpsp-register'])->name('register');
+				Route::post('logout', [ApisController::class, 'logout'])->middleware(VerifyWpNonce::class)->name('logout');
+				Route::post('forgot-password', [ApisController::class, 'forgotPassword'])->middleware([VerifyWpNonce::class, 'throttle:5,10,wpsp-forgot'])->name('forgot_password');
+				Route::post('reset-password', [ApisController::class, 'resetPassword'])->middleware([VerifyWpNonce::class, 'throttle:10,10,wpsp-reset'])->name('reset_password');
 			});
 			Route::name('users.')->prefix('users')->group(function() {
 				Route::get('\/?', [ApisController::class, 'wpsp']);

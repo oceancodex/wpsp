@@ -47,6 +47,7 @@
         <form method="POST" style="border: 1px solid red; padding: 20px;" action="{{ wpsp_route('Apis', 'auth.logout', true) }}">
             @csrf
             <input type="hidden" name="action" value="logout"/>
+            <?php wpsp_nonce_field('wp_rest'); ?>
             <h3 style="margin-top: 0;">YOU ARE LOGGED IN !!!</h3>
             @php
                 try {

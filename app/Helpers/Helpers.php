@@ -130,7 +130,7 @@ if (!function_exists('wpsp_cache')) {
 }
 if (!function_exists('wpsp_rate_limiter')) {
 	function wpsp_rate_limiter() {
-		return RateLimiter::instance()->getRateLimiter();
+		return Funcs::rateLimiter();
 	}
 }
 

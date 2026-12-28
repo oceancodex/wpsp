@@ -125,6 +125,7 @@
 
                                         <form method="POST" action="{{ wpsp_route('Apis', 'auth.logout', true) }}">
                                             <input type="hidden" name="action" value="logout"/>
+                                            <?php wpsp_nonce_field('wp_rest'); ?>
                                             <button type="submit" class="button">Logout</button>
                                         </form>
                                     @else

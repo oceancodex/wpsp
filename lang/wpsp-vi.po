@@ -149,6 +149,12 @@ msgstr "Thiếu Bearer Token trong header"
 msgid "Incorrect login details."
 msgstr "Thông tin đăng nhập không đúng."
 
+msgid "The request did not come from this website."
+msgstr "Request không xuất phát từ website này."
+
+msgid "Your session has expired. Reload the page and try again."
+msgstr "Phiên làm việc đã hết hạn, hãy tải lại trang và thử lại."
+
 msgid "Send again"
 msgstr "Gửi lại"
 

@@ -1,8 +1,46 @@
 <?php
 
+/**
+ * Thư mục gốc của website (nơi có wp-content), tính từ thư mục plugin.
+ *
+ * Thư mục plugin là symlink/junction (monorepo, Composer path, công cụ deploy...) thì __DIR__ là đường dẫn thật, nằm ngoài website.
+ * Khi đó tìm theo đường dẫn đã dùng để gọi artisan.
+ */
+function getWPSitePath(): string {
+	static $path = null;
+
+	if ($path !== null) {
+		return $path;
+	}
+
+	$script = $_SERVER['argv'][0] ?? '';
+
+	$pluginPaths = [
+		__DIR__,
+		getcwd() ?: '',              // cmd, PowerShell.
+		getenv('PWD') ?: '',         // bash, zsh: getcwd() trả về đường dẫn thật.
+		str_contains(strtr($script, '\\', '/'), '/') ? dirname($script) : '', // php /site/wp-content/plugins/ten-plugin/artisan (cron, Supervisor).
+	];
+
+	foreach ($pluginPaths as $pluginPath) {
+		// Chỉ nhận đường dẫn trỏ đúng tới plugin này. Dùng dirname() vì "/.." đi theo đường dẫn thật của symlink.
+		if ($pluginPath === '' || realpath($pluginPath) !== realpath(__DIR__)) {
+			continue;
+		}
+
+		$sitePath = dirname($pluginPath, 3);
+
+		if (file_exists($sitePath . '/wp-config.php') || file_exists($sitePath . '/wp-load.php')) {
+			return $path = $sitePath;
+		}
+	}
+
+	return $path = dirname(__DIR__, 3);
+}
+
 function getWPConfig($file = null): array {
 	if (!$file) {
-		$file = __DIR__ . '/../../../wp-config.php';
+		$file = getWPSitePath() . '/wp-config.php';
 	}
 
 	if (!file_exists($file)) {
@@ -176,7 +214,7 @@ function runWPConfig(string $file): array {
  * Tệp wp-load.php của website, hoặc null nếu không tìm thấy.
  */
 function getWPLoadFile(): ?string {
-	$file = __DIR__ . '/../../../wp-load.php';
+	$file = getWPSitePath() . '/wp-load.php';
 
 	// WordPress nằm trong thư mục riêng (vd: "web/wp" của Bedrock): lấy theo ABSPATH trong wp-config.php.
 	if (!file_exists($file)) {
