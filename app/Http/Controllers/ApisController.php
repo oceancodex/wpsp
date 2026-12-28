@@ -331,28 +331,19 @@ class ApisController extends BaseController {
 		$request->validate(['email' => 'required|email']);
 
 		// Send reset password link to the given user's email.
-		$status = Password::sendResetLink(
+		Password::sendResetLink(
 			$request->only('email')
 		);
 
+		// Luôn trả cùng một kết quả (email không có tài khoản, hoặc vừa gửi link xong), để không lộ email nào đã đăng ký.
 		if (Funcs::wantsJson()) {
-			if ($status === Password::ResetLinkSent) {
-				wp_send_json([
-					'success' => true,
-					'data'    => null,
-					'message' => 'reset-link-sent',
-				]);
-			}
-			else {
-				wp_send_json([
-					'success' => false,
-					'data'    => null,
-					'message' => 'reset-link-sent-failed',
-				]);
-			}
+			wp_send_json([
+				'success' => true,
+				'data'    => null,
+				'message' => 'reset-link-sent',
+			]);
 		}
 		else {
-			// Cùng một thông báo dù email có tài khoản hay không, để không lộ email nào đã đăng ký.
 			$this->redirectWithMessage($this->formUrl('auth.forgot_password'), 'reset-link-sent');
 		}
 
