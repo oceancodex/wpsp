@@ -11,8 +11,12 @@ class SanctumMiddleware {
 
 	/**
 	 * Middleware kiểm tra Bearer Token theo chuẩn Sanctum.
+	 *
+	 * Yêu cầu token có đủ quyền, dùng một trong hai cách:
+	 * - [SanctumMiddleware::class, 'abilities:create:posts,edit:posts']
+	 * - SanctumMiddleware::class . ':create:posts,edit:posts'
 	 */
-	public function handle($request, Closure $next, $args = []) {
+	public function handle($request, Closure $next, $args = [], ...$parameters) {
 		// Lấy Authorization header
 		$authHeader = $request->header('Authorization');
 
@@ -53,7 +57,9 @@ class SanctumMiddleware {
 		/**
 		 * CHECK ABILITIES (nếu route có truyền)
 		 */
-		if (!empty($args['abilities']) && ($abilities = $args['abilities'])) {
+		$abilities = array_merge((array)($args['abilities'] ?? []), $parameters);
+
+		if ($abilities) {
 			$abilityRelation = strtolower($args['ability_relation'] ?? 'and');
 
 			// Default result theo relation

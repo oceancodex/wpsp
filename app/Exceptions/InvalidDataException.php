@@ -25,9 +25,9 @@ class InvalidDataException extends Exception {
 		/** @var \Illuminate\Validation\ValidationException $e */
 		$e = $this->getPrevious();
 		if ($e) {
-			$errors    = $e->validator->errors()->all();
+			$errors    = $e->validator->errors()->messages(); // JSON: ['tên trường' => ['lỗi', ...]], như Laravel.
 			$errorList = '<ul>';
-			foreach ($errors as $error) {
+			foreach ($e->validator->errors()->all() as $error) {
 				$errorList .= '<li>' . esc_html($error) . '</li>';
 			}
 			$errorList .= '</ul>';
