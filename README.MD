@@ -87,6 +87,23 @@ Most Laravel packages work after `composer require`. Some of them need one more 
 - **Installers** (`fortify:install`, `telescope:install`...): the published files are moved from the `App\` namespace to your plugin's namespace automatically. Check the class names they use, e.g. the user model is `UsersModel`, not `User`. If a published config reads `env('DB_CONNECTION')` (Telescope), change it to your plugin's variable, e.g. `env('MNP_DB_CONNECTION')`.
 - **`nwidart/laravel-modules`:** generated controllers extend `App\Http\Controllers\Controller`, which a WPSP plugin does not have. Create your own base `Controller` class and customize the module stubs to use it.
 
+### Return values from your actions
+
+As in Laravel, an action can return its result instead of printing it:
+
+| You return | Rewrite and front pages, Ajax | REST API | Admin pages |
+|---|---|---|---|
+| A view or a string | Printed as HTML | A view is sent as HTML, a string as JSON | Printed inside `/wp-admin` |
+| An array, a model, a collection | JSON | JSON | Ignored |
+| A response, a redirect, a download, an API resource | Sent with its own status, headers and cookies | Same | Same, instead of the admin page |
+| Nothing | What you printed is kept | Same | Same |
+
+### Page cache plugins
+
+A page that contains data of one visitor (a CSRF token, a user logged in to your plugin, a flash message...) is never saved by WP Super Cache, W3 Total Cache, WP Rocket or LiteSpeed Cache: the plugin sets `DONOTCACHEPAGE` and a `Cache-Control` header for it. All other pages can still be cached.
+
+A visitor who is logged in to your plugin still receives the cached copy of those other pages. If your plugin prints something about the visitor on them (e.g. a "Log out" link in the menu), add the session cookie to the list of rejected cookies of the cache plugin. Its name is `<short name>-session`, e.g. `mnp-session`.
+
 ### Protect private files
 
 The plugin folder contains files that must not be downloadable, such as `.env` and `storage/logs`.

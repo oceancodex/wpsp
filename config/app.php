@@ -115,6 +115,10 @@ return [
 
 	'locale' => \WPSP\Funcs::locale() ?? env('WPSP_APP_LOCALE', 'en'),
 
+	// true: theo ngôn ngữ WordPress đang dùng, gồm ngôn ngữ riêng trong hồ sơ người dùng và switch_to_locale().
+	// false: luôn dùng giá trị "locale" ở trên. Khi đó hãy ghi thẳng ngôn ngữ, vd: 'locale' => 'vi'.
+	'locale_from_wordpress' => true,
+
 	'fallback_locale' => env('WPSP_APP_FALLBACK_LOCALE', 'en'),
 
 	'faker_locale' => env('WPSP_APP_FAKER_LOCALE', 'en_US'),

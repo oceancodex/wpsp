@@ -20,6 +20,8 @@
     <br/>
 
     @if (!isset($current_user) || !$current_user)
+        @include('auth.message')
+
         <form method="POST" style="border: 1px solid red; padding: 20px;" action="{{ wpsp_route('Apis', 'auth.login', true) }}">
             @csrf
             <input type="hidden" name="action" value="login"/>

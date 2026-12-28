@@ -17,6 +17,8 @@
         Sign in
     </div>
 
+    @include('auth.message')
+
     <form method="POST" action="{{ wpsp_route('Apis', 'auth.login', true) }}" class="form">
 	    <?php wpsp_nonce_field('wp_rest'); ?>
         <label for="login">Username or email address</label>

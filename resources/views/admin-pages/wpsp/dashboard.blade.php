@@ -129,6 +129,8 @@
                                             <button type="submit" class="button">Logout</button>
                                         </form>
                                     @else
+                                        @include('auth.message')
+
                                         <div class="row">
                                             <div class="col">
                                                 <form method="POST" action="{{ wpsp_route('Apis', 'auth.login', true) }}">

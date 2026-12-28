@@ -52,7 +52,6 @@
 	],
 	"autoload": {
 		"psr-4": {
-			"WPSP\\": "",
 			"WPSP\\App\\": "app/",
 			"WPSP\\Tests\\": "tests/",
 			"WPSP\\Routes\\": "routes/",
@@ -60,6 +59,10 @@
 			"WPSP\\Database\\Migrations\\": "database/migrations/",
 			"WPSP\\Database\\Seeders\\": "database/seeders/"
 		},
+		"classmap": [
+			"Funcs.php",
+			"WPSP.php"
+		],
 		"files": [
 			"app/Helpers/Helpers.php"
 		],

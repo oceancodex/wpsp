@@ -319,3 +319,18 @@ msgstr "Plugin \"%s\" chưa cập nhật được các bảng dữ liệu và s�
 
 msgid "The data could not be loaded. See the log of the plugin for details."
 msgstr "Không tải được dữ liệu. Xem chi tiết trong tệp log của plugin."
+
+msgid "Please enter your username and password."
+msgstr "Hãy nhập tên đăng nhập và mật khẩu."
+
+msgid "Incorrect username or password."
+msgstr "Tên đăng nhập hoặc mật khẩu không đúng."
+
+msgid "If an account uses this email address, a password reset link has been sent to your inbox."
+msgstr "Nếu email này có tài khoản, liên kết đặt lại mật khẩu đã được gửi tới hộp thư của bạn."
+
+msgid "This password reset link is invalid or has expired. Please request a new one."
+msgstr "Liên kết đặt lại mật khẩu không đúng hoặc đã hết hạn. Hãy yêu cầu liên kết mới."
+
+msgid "Your password has been changed. Please log in with your new password."
+msgstr "Đã đổi mật khẩu. Hãy đăng nhập bằng mật khẩu mới."

@@ -39,7 +39,7 @@ class UsersModel extends Authenticatable implements MustVerifyEmail {
 //	protected $appends                      = [];
 //	protected $attributeCastCache;
 //	protected $attributes;
-	protected $casts                        = ['email_verified_at' => 'datetime', 'last_login_at' => 'datetime'];
+	protected $casts                        = ['email_verified_at' => 'datetime', 'last_login_at' => 'datetime', 'password' => 'hashed']; // "hashed": tự băm mật khẩu khi gán, giá trị đã Hash::make() thì giữ nguyên.
 //	protected $changes;
 //	protected $classCastCache;
 //	protected $dateFormat;

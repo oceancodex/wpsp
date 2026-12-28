@@ -302,7 +302,6 @@ $authReplace = [
 		"->prefix('auth')"                          => "->prefix('$slug-auth')",
 		"Route::name('verification.')->group("      => "Route::name('verification.')->prefix('$slug-verification')->group(",
 	],
-	'/../app/Http/Controllers/ApisController.php'      => ["'/auth/login'" => "'/$slug-auth/login'"],
 	'/../resources/views/auth/reset-password.blade.php' => ['href="/auth/' => 'href="/' . $slug . '-auth/'],
 ];
 foreach ($authReplace as $filePath => $replaces) {

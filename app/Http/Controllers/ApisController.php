@@ -199,12 +199,11 @@ class ApisController extends BaseController {
 			$login 	  = sanitize_text_field($wpRestRequest->get_param('login'));
 			$password = $wpRestRequest->get_param('password');
 			$remember = $wpRestRequest->get_param('remember');
-			$redirect = $wpRestRequest->get_param('redirect_to') ? esc_url_raw($wpRestRequest->get_param('redirect_to')) : (wp_get_referer() ?? $this->request->getRequestUri());
 
-			// Tính cả thư mục cài WordPress (vd: "/blog/auth/login").
-			if ($redirect == wp_make_link_relative(home_url('/auth/login'))) {
-				$redirect = Funcs::route('AdminPages', 'wpsp.index', true);
-			}
+			// Đăng nhập sai: quay lại trang có form. Đăng nhập đúng: "redirect_to", hoặc trang có form nếu đó không phải trang đăng nhập.
+			$formUrl  = $this->formUrl('auth.login');
+			$redirect = $wpRestRequest->get_param('redirect_to') ?: ($this->isLoginPage($formUrl) ? home_url('/') : $formUrl);
+			$redirect = wp_validate_redirect(esc_url_raw($redirect), home_url('/')); // Chỉ chuyển tới địa chỉ thuộc website này.
 
 			// Check missing parameters.
 			if (!$login || !$password) {
@@ -212,7 +211,7 @@ class ApisController extends BaseController {
 					wp_send_json(['success' => false, 'message' => 'Missing credentials'], 422);
 				}
 				else {
-					wp_safe_redirect(add_query_arg(['auth' => 'missing'], $redirect));
+					$this->redirectWithMessage($formUrl, 'login-missing');
 				}
 				exit;
 			}
@@ -228,7 +227,7 @@ class ApisController extends BaseController {
 					wp_send_json(['success' => false, 'message' => 'Invalid credentials'], 422);
 				}
 				else {
-					wp_safe_redirect(add_query_arg(['auth' => 'failed'], $redirect));
+					$this->redirectWithMessage($formUrl, 'login-failed');
 				}
 				exit;
 			}
@@ -353,12 +352,8 @@ class ApisController extends BaseController {
 			}
 		}
 		else {
-			if ($status === Password::ResetLinkSent) {
-				wp_redirect(Funcs::route('AdminPages', 'wpsp.dashboard', ['success' => 'reset-link-sent'], true));
-			}
-			else {
-				wp_redirect(Funcs::route('AdminPages', 'wpsp.dashboard', ['error' => 'reset-link-sent-failed'], true));
-			}
+			// Cùng một thông báo dù email có tài khoản hay không, để không lộ email nào đã đăng ký.
+			$this->redirectWithMessage($this->formUrl('auth.forgot_password'), 'reset-link-sent');
 		}
 
 		exit;
@@ -404,13 +399,31 @@ class ApisController extends BaseController {
 		}
 		else {
 			if ($status === Password::PasswordReset) {
-				wp_redirect(Funcs::route('AdminPages', 'wpsp.dashboard', ['success' => 'changed-password'], true));
+				$this->redirectWithMessage(Funcs::route('RewriteFrontPages', 'auth.login', true), 'changed-password');
 			}
 			else {
-				wp_redirect(Funcs::route('AdminPages', 'wpsp.dashboard', ['message' => $status], true));
+				// Link sai hoặc hết hạn: đưa tới trang gửi lại link.
+				$this->redirectWithMessage(Funcs::route('RewriteFrontPages', 'auth.forgot_password', true), 'reset-password-failed');
 			}
 		}
 
+		exit;
+	}
+
+	/** Địa chỉ trang có form vừa gửi, không rõ thì dùng trang của plugin, vd: "auth.login". */
+	private function formUrl(string $defaultRoute): string {
+		return remove_query_arg('auth', wp_get_referer() ?: Funcs::route('RewriteFrontPages', $defaultRoute, true));
+	}
+
+	private function isLoginPage(string $url): bool {
+		$path = fn($url) => untrailingslashit((string)wp_parse_url($url, PHP_URL_PATH)); // Tính cả thư mục cài WordPress, vd: "/blog/auth/login".
+
+		return $path($url) === $path(Funcs::route('RewriteFrontPages', 'auth.login', true));
+	}
+
+	/** Chuyển trang kèm ?auth={mã}, nội dung thông báo nằm trong views/auth/message.blade.php. */
+	private function redirectWithMessage(string $url, string $code): never {
+		wp_safe_redirect(add_query_arg('auth', $code, $url));
 		exit;
 	}
 
