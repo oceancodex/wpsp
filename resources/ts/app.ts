@@ -14,7 +14,10 @@ class App {
 
 	public clickCSRF() {
 		jQuery(($) => {
-			$('body').on('click', '.button-csrf', (e) => {
+			// Class có tên plugin: các plugin WPSP cùng bật đều nạp file này, dùng chung class thì bấm một nút là tất cả cùng gửi.
+			$('body').on('click', '.wpsp-button-csrf', (e) => {
+				// Lấy từ route, không ghi cứng "/wp-json/": sai khi WordPress nằm trong thư mục con hoặc tắt đường dẫn đẹp.
+				let url = $(e.currentTarget).data('url');
 				let csrf = $(e.currentTarget).closest('form').find('input[name="_token"]').val();
 				let xsrf = decodeURIComponent(this.getCookie('wpsp-session-XSRF-TOKEN'));
 				let append = $(e.currentTarget).data('append');
@@ -22,7 +25,7 @@ class App {
 					xsrf += append;
 				}
 
-				fetch('/wp-json/wpsp/v1/wpsp/test-rate-limit-token', {
+				fetch(url, {
 					method     : 'POST',
 					credentials: 'include',
 					headers    : {

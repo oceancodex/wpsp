@@ -182,7 +182,10 @@ class wpsp_custom extends BaseAdminPage {
 						'page' => $this->menu_slug,
 						'tab'  => 'database',
 					]);
-					wp_redirect($url);
+					// Phải exit: chạy tiếp thì tab khác (vd: Settings) truy vấn bảng chưa có và báo lỗi 500.
+					if (wp_redirect($url)) {
+						exit;
+					}
 				}
 			}
 		}

@@ -187,7 +187,9 @@ class wpsp_list_users extends BaseAdminPage {
 //						'page' => $this->menu_slug,
 //						'tab'  => 'database',
 //					]);
-//					wp_redirect($url);
+//					if (wp_redirect($url)) {
+//						exit;
+//					}
 //				}
 //			}
 //		}

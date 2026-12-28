@@ -187,9 +187,11 @@ return [
     | to the server if the browser has a HTTPS connection. This will keep
     | the cookie from being sent to you when it can't be done securely.
     |
+    | null: follow the website, on for HTTPS and off for HTTP.
+    |
     */
 
-	'secure' => env('WPSP_SESSION_SECURE_COOKIE', false),
+	'secure' => env('WPSP_SESSION_SECURE_COOKIE'),
 
     /*
     |--------------------------------------------------------------------------
