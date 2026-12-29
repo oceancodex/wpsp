@@ -77,8 +77,11 @@ class wpsp_with_template extends BaseRewriteFrontPage {
 
 //		echo '<pre>'; print_r($this->request->query->all()); echo '</pre>';
 
-		$post->post_title = $this->rewriteIdent;
-//		$post->post_content = 'Rewrite front page for path: ' . $this->path;
+		// $post là null khi chưa có Page với slug khai báo ở $rewriteFrontPageSlug.
+		if ($post) {
+			$post->post_title = $this->rewriteIdent;
+//			$post->post_content = 'Rewrite front page for path: ' . $this->path;
+		}
 
 //		add_filter('yoast_seo_development_mode', '__return_true');
 	}
