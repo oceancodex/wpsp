@@ -90,7 +90,7 @@ class wpsp_content extends BasePostType {
 //	public $template                        = [];
 //	public $template_lock                   = false;
 
-//	public $query_var                       = false;    // Warning: This attribute can affect article viewing beyond the frontend.
+//	public $query_var                       = true;     // true: ?<post_type>=slug, 'ten': ?ten=slug, false: tắt. Warning: This attribute can affect article viewing beyond the frontend.
 //	public $_builtin                        = false;	// FOR INTERNAL USE ONLY!
 //	public $_edit_link                      = null;     // FOR INTERNAL USE ONLY! Warning: This attribute may affect post editing.
 
