@@ -3,6 +3,7 @@
 namespace WPSP\Tests;
 
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
+use WPSP\Database\Seeders\DatabaseSeeder;
 use WPSP\WPSP;
 use WPSPCORE\App\Database\FactoryResolver;
 
@@ -13,6 +14,9 @@ abstract class TestCase extends BaseTestCase {
 		$app = parent::createApplication();
 
 		WPSP::instance()->useApplication($app);
+
+		// $this->seed() và "protected $seed = true" tìm tên này khi không có Database\Seeders\DatabaseSeeder của Laravel gốc.
+		$app->bind('DatabaseSeeder', DatabaseSeeder::class);
 
 		return $app;
 	}

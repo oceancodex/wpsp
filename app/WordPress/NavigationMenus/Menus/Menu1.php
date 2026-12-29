@@ -58,9 +58,14 @@ class Menu1 extends BaseNavigationMenu {
 	 *
 	 */
 
+	/**
+	 * Chạy khi menu chưa tồn tại. Giống wp_nav_menu(): "echo" là true thì tự in ra, false thì trả về chuỗi.
+	 */
 	public function fallback() {
-		return function() {
-			return 'Menu 1 fallback...';
+		return function($args) {
+			$html = 'Menu 1 fallback...';
+			if (empty($args['echo'])) return $html;
+			echo $html;
 		};
 	}
 

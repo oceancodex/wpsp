@@ -4,6 +4,7 @@ namespace WPSP\Routes;
 
 use WPSP\App\Http\Middleware\AdministratorCapability;
 use WPSP\App\Http\Middleware\EditorCapability;
+use WPSP\App\Http\Middleware\PreventRequestForgery;
 use WPSP\App\Http\Middleware\TestMiddleware;
 use WPSP\App\Widen\Routes\RewriteFrontPages\RewriteFrontPages as Route;
 use WPSP\App\Widen\Traits\InstancesTrait;
@@ -38,7 +39,8 @@ class RewriteFrontPages {
 		});
 		Route::name('wpsp.')->group(function() {
 			Route::get('wpsp\/(?P<endpoint>[^\/]+)$', [wpsp::class, 'index'])/*->middleware(AuthenticationMiddleware::class, EnsureEmailIsVerified::class)*/->name('index');
-			Route::post('wpsp\/(?P<endpoint>[^\/]+)$', [wpsp::class, 'update']);
+			// Route trong tệp này không tự kiểm tra CSRF. Route nhận dữ liệu cần gắn PreventRequestForgery và có @csrf trong form, xem README.MD.
+			Route::post('wpsp\/(?P<endpoint>[^\/]+)$', [wpsp::class, 'update'])/*->middleware(PreventRequestForgery::class)*/;
 			Route::get('wpsp-rewrite\/(.*?)\/?$', [wpsp_rewrite::class, 'index']);
 			Route::get('wpsp-rewrite-params(?P<queries>.*)$', [wpsp_rewrite::class, 'index'], ['force_regex' => true]);
 //			Route::get('wpsp-rewrite/{slug}', [wpsp_rewrite::class, 'index']);

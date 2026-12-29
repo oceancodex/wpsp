@@ -98,6 +98,40 @@ As in Laravel, an action can return its result instead of printing it:
 | A response, a redirect, a download, an API resource | Sent with its own status, headers and cookies | Same | Same, instead of the admin page |
 | Nothing | What you printed is kept | Same | Same |
 
+### Protect your forms (CSRF)
+
+> [!IMPORTANT]
+> Routes in `routes/RewriteFrontPages.php`, `FrontPages.php`, `Ajaxs.php`, `Apis.php` and `AdminPages.php` are **not** checked for CSRF unless you attach the check yourself. Only the routes in `routes/original/web.php` are checked by default, as in Laravel.
+
+Without this check, another website can make the browser of a logged-in user send a request to your route. Attach `PreventRequestForgery` to every route that changes data:
+
+```php
+use MyNewPlugin\App\Http\Middleware\PreventRequestForgery;
+
+Route::get('contact\/?$', [contact::class, 'index']);
+Route::post('contact\/?$', [contact::class, 'store'])->middleware(PreventRequestForgery::class);
+
+// Or for several routes. GET requests are never blocked.
+Route::middleware(PreventRequestForgery::class)->group(function() {
+	Route::get('profile\/?$', [profile::class, 'index']);
+	Route::post('profile\/?$', [profile::class, 'update']);
+});
+```
+
+Then send the token with the request. A request without a valid token receives the error page `419 Page Expired`:
+
+- **Form:** put `@csrf` inside the `<form>`.
+- **JavaScript:** send `csrf_token()` in the `_token` field, or in the header `<short name>-session-X-CSRF-TOKEN` (e.g. `mnp-session-X-CSRF-TOKEN`). The usual `X-CSRF-TOKEN` header is not read on these routes, because several WPSP plugins can run on the same site, each with its own session.
+
+| Middleware or method | What it checks | Use it for |
+|---|---|---|
+| `PreventRequestForgery` | The token. A request that the browser marks as sent from your own site passes without it, as in Laravel | Forms on rewrite and front pages, Ajax |
+| `PreventRequestForgeryWithoutOrigin` | The token, always | Same, when you want the token in every case |
+| `VerifyWpNonce` | The WordPress nonce `wp_rest`, in the `X-WP-Nonce` header or the `_wpnonce` field | REST API |
+| `$this->verifyAdminAction('save_settings')` | The nonce of `wp_nonce_field('save_settings')` and the capability of the user | The first line of an admin page action |
+
+In the REST API, WordPress itself treats a request without the `wp_rest` nonce as sent by a guest. A user logged in to your plugin (`auth()`) does not have this protection: attach one of the middlewares above to those routes.
+
 ### Page cache plugins
 
 A page that contains data of one visitor (a CSRF token, a user logged in to your plugin, a flash message...) is never saved by WP Super Cache, W3 Total Cache, WP Rocket or LiteSpeed Cache: the plugin sets `DONOTCACHEPAGE` and a `Cache-Control` header for it. All other pages can still be cached.

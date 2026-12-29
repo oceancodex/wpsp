@@ -31,7 +31,7 @@ class customize_demo extends BaseCustomize {
 	 */
 
 	public function customProperties(Request $request) {
-//		$this->name   = class_basename($this);
+//		$this->name   = (new \ReflectionClass($this))->getShortName();
 		$this->prefix = Funcs::instance()->_getAppShortName() . '_';
 	}
 
