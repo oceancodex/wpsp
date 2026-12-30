@@ -388,7 +388,7 @@ class Roles extends BaseListTable {
 		$data = $this->get_data();
 
 		// Đăng ký header, sortable, hidden columns
-		$screen   = get_current_screen();
+		$screen   = get_current_screen() ?? $this->screen; // Ngoài wp-admin không có màn hình hiện tại.
 		$columns  = $this->get_columns();
 		$hidden   = get_hidden_columns($screen);
 		$sortable = $this->get_sortable_columns();

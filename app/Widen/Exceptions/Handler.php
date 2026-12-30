@@ -68,7 +68,8 @@ class Handler extends \WPSPCORE\App\Exceptions\Handler {
 
 		// ValidationException -> InvalidDataException.
 		if ($e instanceof \Illuminate\Validation\ValidationException) {
-//			$this->handleValidationException($e);
+			$this->redirectBackWithErrors($e);
+
 			(new \WPSP\App\Exceptions\InvalidDataException($e->getMessage(), 422, $e))->render();
 			exit;
 		}
@@ -94,6 +95,34 @@ class Handler extends \WPSPCORE\App\Exceptions\Handler {
 
 		// Các exception khác.
 		$this->fallbackException($e);
+	}
+
+	/**
+	 * Form gửi từ trình duyệt: quay lại trang trước kèm lỗi và dữ liệu đã nhập, giống Laravel.
+	 * Ajax, REST API, client cần JSON và request GET: không chuyển hướng, vẫn trả về lỗi 422.
+	 */
+	protected function redirectBackWithErrors(\Illuminate\Validation\ValidationException $e): void {
+		$request = $this->currentRequest();
+
+		if (
+			headers_sent() || $request->isMethodSafe() || !$request->hasSession()
+			|| $this->shouldReturnJson() || wp_doing_ajax()
+		) {
+			return;
+		}
+
+		$app = $this->funcs->_getApplication();
+		$bag = $request->input('_error_bag');
+
+		// Trang trước lấy từ header Referer: chỉ quay lại trang của chính website này.
+		$url = wp_validate_redirect($e->redirectTo ?? $app->make('url')->previous(), home_url('/'));
+
+		$app->make('redirect')->to($url)
+			->withInput(\Illuminate\Support\Arr::except($request->input(), $this->dontFlash))
+			->withErrors($e->errors(), is_string($bag) ? $bag : $e->errorBag)
+			->prepare($request)
+			->send(false);
+		exit;
 	}
 
 	public function report(\Throwable $e) {
