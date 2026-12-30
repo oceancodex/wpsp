@@ -3,6 +3,7 @@
 namespace WPSP\App\Models;
 
 //use Illuminate\Contracts\Auth\Authenticatable;
+use Illuminate\Database\Eloquent\Attributes\Hidden;
 //use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 //use Illuminate\Auth\Authenticatable as AuthenticatableTrait;
@@ -10,6 +11,7 @@ use WPSP\App\Widen\Traits\ModelsTrait;
 use WPSP\Funcs;
 
 //class WPUsersModel extends Model implements Authenticatable {
+#[Hidden(['user_pass', 'user_activation_key'])] // Không đưa mật khẩu đã băm và khoá đặt lại mật khẩu ra JSON.
 class WPUsersModel extends Authenticatable {
 
 //	use ModelsTrait, AuthenticatableTrait;
@@ -31,7 +33,7 @@ class WPUsersModel extends Authenticatable {
 //	protected $fillable                     = [];
 //	protected $forceDeleting;
 	protected $guarded                      = [];
-//	protected $hidden;
+//	protected $hidden                       = ['user_pass', 'user_activation_key'];
 //	protected $keyType;
 //	protected $observables;
 //	protected $original;
