@@ -14,7 +14,7 @@
         <input type="submit" value="Test submit"/>
         <br/><br/>
         Submited value:
-        <mark>@php echo $_POST['input_1'] ?? '...' @endphp</mark>
+        <mark>@php echo esc_html(wp_unslash($_POST['input_1'] ?? '...')) @endphp</mark>
     </form>
 
     <br/>

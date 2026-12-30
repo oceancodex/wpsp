@@ -32,7 +32,7 @@ class front_page_demo_view extends BaseFrontPage {
 	}
 
 	public function update(Request $request) {
-		print_r($request->all());
+		echo esc_html(print_r($request->all(), true));
 		die();
 	}
 

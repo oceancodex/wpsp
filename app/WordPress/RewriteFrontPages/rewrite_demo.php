@@ -56,16 +56,16 @@ class rewrite_demo extends BaseRewriteFrontPage {
 		echo '<pre style="background: white; z-index: 9999; position: relative;">'; print_r('Auto property: ' . $this->testService->subTestService->subTest()); echo '</pre>';
 		echo 'Shortcode [wpsp_custom_shortcode]: ' . do_shortcode('[wpsp_custom_shortcode]');
 		echo Funcs::route('RewriteFrontPages', 'rewrite-demo.index', ['endpoint' => 'abc', 'slug' => 'abc', 'queries' => 'a=b&c=d'], true, false);
-		echo '<pre style="background:white;z-index:9999;position:relative">'; print_r('Group 1: ' . $group1); echo '</pre>';
-		echo '<pre style="background:white;z-index:9999;position:relative">'; print_r('Group 2: ' . $group2); echo '</pre>';
+		echo '<pre style="background:white;z-index:9999;position:relative">'; echo esc_html(print_r('Group 1: ' . $group1, true)); echo '</pre>';
+		echo '<pre style="background:white;z-index:9999;position:relative">'; echo esc_html(print_r('Group 2: ' . $group2, true)); echo '</pre>';
 		echo '<pre style="background:white;z-index:9999;position:relative">'; print_r($testService->subTestService->subTest()); echo '</pre>';
 //		echo '<pre style="background:white;z-index:9999;position:relative">'; print_r($this->request->route('slug2')); echo '</pre>';
-		echo '<pre style="background:white;z-index:9999;position:relative">'; print_r('Endpoint:' . $endpoint); echo '</pre>';
-		echo '<pre style="background:white;z-index:9999;position:relative">'; print_r('Slug: ' . $slug); echo '</pre>';
-		echo '<pre style="background:white;z-index:9999;position:relative">'; print_r('Queries: ' . $queries); echo '</pre>';
+		echo '<pre style="background:white;z-index:9999;position:relative">'; echo esc_html(print_r('Endpoint:' . $endpoint, true)); echo '</pre>';
+		echo '<pre style="background:white;z-index:9999;position:relative">'; echo esc_html(print_r('Slug: ' . $slug, true)); echo '</pre>';
+		echo '<pre style="background:white;z-index:9999;position:relative">'; echo esc_html(print_r('Queries: ' . $queries, true)); echo '</pre>';
 
 		global $wp_query, $post;
-		echo '<pre>'; print_r($wp_query); echo '</pre>';
+		echo '<pre>'; echo esc_html(print_r($wp_query, true)); echo '</pre>';
 
 		// Apply SEO.
 		$this->seo();
