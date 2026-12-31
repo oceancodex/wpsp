@@ -35,7 +35,7 @@ class RewriteFrontPages {
 		Route::name('verification.')->group(function() {
 			Route::get('/email/resend', [auth::class, 'resend'])->name('resend');
 			Route::get('/email/notice', [auth::class, 'notice'])->name('notice');
-			Route::get('/email/verify/{id}/{hash}', [auth::class, 'verify'])->middleware(AuthenticationMiddleware::class)->name('verify');
+			Route::get('/email/verify/{id}/{hash}', [auth::class, 'verify'])->middleware([AuthenticationMiddleware::class, 'signed'])->name('verify');
 		});
 		Route::name('wpsp.')->group(function() {
 			Route::get('wpsp\/(?P<endpoint>[^\/]+)$', [wpsp::class, 'index'])/*->middleware(AuthenticationMiddleware::class, EnsureEmailIsVerified::class)*/->name('index');

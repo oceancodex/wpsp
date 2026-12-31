@@ -63,6 +63,11 @@ class UsersVerifyEmailNotification extends Notification implements ShouldQueue {
 			'hash' => sha1($notifiable->email)
 		], true);
 
+		// Hạn dùng và chữ ký, được kiểm tra bởi middleware "signed" của route.
+		// Thiếu chữ ký thì ai biết id và email cũng tự tạo được link, không cần nhận thư.
+		$verifyUrl .= '?expires=' . now()->addMinutes(60)->getTimestamp();
+		$verifyUrl .= '&signature=' . hash_hmac('sha256', $verifyUrl, config('app.key'));
+
 		// Xây dựng email message
 		return (new MailMessage)
 			->subject('Verify Your Email')                  // Tiêu đề email

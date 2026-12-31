@@ -467,7 +467,14 @@ class ApisController extends BaseController {
 				$validated = $request->validated();
 			}
 			$data = array_intersect_key($validated, array_flip(['name', 'email']));
-			$user->update($data);
+			$user->fill($data);
+
+			// Email mới chưa được xác minh.
+			if ($user->isDirty('email')) {
+				$user->email_verified_at = null;
+			}
+
+			$user->save();
 
 			$user = Funcs::auth()->user() ?? null;
 

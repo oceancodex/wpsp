@@ -157,6 +157,24 @@ location ~ ^/wp-content/uploads/my-new-plugin/(?!app/public/) {
 
 The second rule protects the storage folder, see below. Its name is the short name of your project (`mnp` in the example above): replace `my-new-plugin` in this rule with it.
 
+### Run the queue
+
+Emails, notifications and other queued work are only saved in the `jobs` table until a worker runs them. Without a worker, users never receive the emails for account verification and password reset. The included code uses these queues, and `queue:work` without `--queue` only runs `default`, so list them all:
+
+```
+php artisan queue:work --queue=verify_email,reset_password_link,event,emails,default
+```
+
+- Queues are run in the order of the list. Add the name of every queue that you use in `onQueue()`, `viaQueues()` or `$queue`.
+- **On your own server:** keep the worker running with a process manager such as Supervisor, and run `php artisan queue:restart` after every update.
+- **On shared hosting:** run it every minute with a cron job. It stops when there is nothing left to do:
+
+  ```
+  * * * * * cd /path/to/wp-content/plugins/my-new-plugin && php artisan queue:work --queue=verify_email,reset_password_link,event,emails,default --stop-when-empty --max-time=50
+  ```
+
+- **Without a worker:** set `QUEUE_CONNECTION=sync` (with your environment prefix, e.g. `MNP_QUEUE_CONNECTION=sync`) to do the work at once, inside the request. Pages that send emails become slower.
+
 ### Maintenance mode
 
 `php artisan down` closes the front pages, REST API, Ajax actions and package URLs of your plugin with a `503` response. The rest of the WordPress site, the admin pages of your plugin and their Ajax calls (for users with `manage_options`) keep working. Run `php artisan up` to open them again.
@@ -192,7 +210,7 @@ composer install --no-dev --optimize-autoloader
 ```
 
 ```
-php -d memory_limit=-1 "$(composer global config bin-dir --absolute --quiet)/php-scoper" add-prefix --force
+php -d memory_limit=-1 "$(composer global config bin-dir --absolute --quiet)/php-scoper" scope --force
 ```
 
 ```
