@@ -170,8 +170,10 @@ php artisan queue:work --queue=verify_email,reset_password_link,event,emails,def
 - **On shared hosting:** run it every minute with a cron job. It stops when there is nothing left to do:
 
   ```
-  * * * * * cd /path/to/wp-content/plugins/my-new-plugin && php artisan queue:work --queue=verify_email,reset_password_link,event,emails,default --stop-when-empty --max-time=50
+  * * * * * cd /path/to/wp-content/plugins/my-new-plugin && php artisan queue:work --queue=verify_email,reset_password_link,event,emails,default --stop-when-empty --max-time=50 --memory=256
   ```
+
+- **Memory:** WordPress and all active plugins are loaded together with the worker. It stops after one job when it uses more than `--memory` (128 MB by default), so use `--memory=256` or more on a site with many plugins, also on your own server. PHP's `memory_limit` must be higher than this value.
 
 - **Without a worker:** set `QUEUE_CONNECTION=sync` (with your environment prefix, e.g. `MNP_QUEUE_CONNECTION=sync`) to do the work at once, inside the request. Pages that send emails become slower.
 
