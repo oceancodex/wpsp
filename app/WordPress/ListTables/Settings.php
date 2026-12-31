@@ -299,7 +299,6 @@ class Settings extends BaseListTable {
 	 */
 	public function column_name($item) {
 		$actions = [
-			'custom' => '<a href="/admin.php?page=custom&edit=' . $item['id'] . '">Custom</a>',
 			'show'   => '<a href="' . Funcs::route('AdminPages', 'wpsp.settings.show', ['setting' => $item['id']], true) . '">Show</a>',
 			'edit'   => '<a href="' . Funcs::route('AdminPages', 'wpsp.settings.edit', ['id' => $item['id']], true) . '">Edit</a>',
 			'delete' => '<a href="' . Funcs::route('AdminPages', 'wpsp.settings.delete', ['id' => $item['id']], true) . '">Delete</a>',

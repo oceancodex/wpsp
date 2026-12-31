@@ -299,7 +299,6 @@ class ActivityLogListTable extends BaseListTable {
 	 */
 	public function column_name($item) {
 		$actions = [
-			'custom' => '<a href="/admin.php?page=custom&edit=' . $item['id'] . '">Custom</a>',
 			'show'   => '<a href="' . Funcs::route('AdminPages', 'wpsp.activity_log.show', ['activity_log' => $item['id']], true) . '">Show</a>',
 			'edit'   => '<a href="' . Funcs::route('AdminPages', 'wpsp.activity_log.edit', ['id' => $item['id']], true) . '">Edit</a>',
 			'delete' => '<a href="' . Funcs::route('AdminPages', 'wpsp.activity_log.delete', ['id' => $item['id']], true) . '">Delete</a>',

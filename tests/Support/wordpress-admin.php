@@ -101,3 +101,37 @@ function nocache_headers() {}
 function esc_html($text) {
 	return htmlspecialchars((string)$text, ENT_QUOTES);
 }
+
+class WP_Post {
+
+	public $ID;
+	public $post_type   = 'post';
+	public $post_parent = 0;
+
+	public function __construct($post) {
+		foreach (get_object_vars($post) as $key => $value) {
+			$this->$key = $value;
+		}
+	}
+
+}
+
+function get_query_var($name, $default = '') {
+	return $GLOBALS['fake_wp']['query_vars'][$name] ?? $default;
+}
+
+function get_plugin_data() {
+	return ['Name' => $GLOBALS['fake_wp']['plugin_name'] ?? ''];
+}
+
+function plugin_basename($file) {
+	return basename(dirname($file)) . '/' . basename($file);
+}
+
+function wp_create_nonce($action) {
+	return "nonce-$action";
+}
+
+function wp_specialchars_decode($text, $quoteStyle = ENT_NOQUOTES) {
+	return htmlspecialchars_decode($text, $quoteStyle);
+}

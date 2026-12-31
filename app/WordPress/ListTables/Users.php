@@ -303,7 +303,6 @@ class Users extends BaseListTable {
 	 */
 	public function column_name($item) {
 		$actions = [
-			'custom' => '<a href="/admin.php?page=custom&edit=' . $item['id'] . '">Custom</a>',
 			'show'   => '<a href="' . Funcs::route('AdminPages', 'wpsp.users.show', ['user' => $item['id']], true) . '">Show</a>',
 			'edit'   => '<a href="' . Funcs::route('AdminPages', 'wpsp.users.edit', ['user' => $item['id']], true) . '">Edit</a>',
 			'delete' => '<a href="' . wp_nonce_url(Funcs::route('AdminPages', 'wpsp.users.delete', ['user' => $item['id']], true), 'wpsp_delete_user_' . $item['id']) . '">Delete</a>',

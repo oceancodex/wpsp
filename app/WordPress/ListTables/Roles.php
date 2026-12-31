@@ -302,7 +302,6 @@ class Roles extends BaseListTable {
 	 */
 	public function column_name($item) {
 		$actions = [
-			'custom' => '<a href="/admin.php?page=custom&edit=' . $item['id'] . '">Custom</a>',
 			'show'   => '<a href="' . Funcs::route('AdminPages', 'wpsp.roles.show', ['role' => $item['id']], true) . '">Show</a>',
 			'edit'   => '<a href="' . Funcs::route('AdminPages', 'wpsp.roles.edit', ['id' => $item['id']], true) . '">Edit</a>',
 			'delete' => '<a href="' . Funcs::route('AdminPages', 'wpsp.roles.delete', ['id' => $item['id']], true) . '">Delete</a>',
