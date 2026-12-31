@@ -378,7 +378,16 @@ class wpsp_tab_users extends BaseAdminPage {
 //		}
 	}
 
-	public function destroy(Request $request, $userId) {}
+	/**
+	 * Link Delete trong danh sách là GET, nên nonce phải gắn với đúng user: không ai lừa được quản trị viên bấm link xóa.
+	 */
+	public function destroy(Request $request, UsersModel $user) {
+		$this->verifyAdminAction('wpsp_delete_user_' . $user->id, 'delete_users');
+
+		$user->delete();
+
+		$this->redirectWith(Funcs::route('AdminPages', 'wpsp.users.list', true), ['deleted' => 'true']);
+	}
 
 	public function forceDestroy(Request $request, $userId) {}
 

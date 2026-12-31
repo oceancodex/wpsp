@@ -11,12 +11,19 @@ $GLOBALS['fake_wp'] = ['caps' => [], 'multisite' => false];
 /** wp_die() của WordPress dừng request, ở đây ném exception. */
 class FakeWpDie extends RuntimeException {}
 
+/** Chuyển trang luôn đi kèm exit, ở đây ném exception, message là địa chỉ. */
+class FakeWpRedirect extends RuntimeException {}
+
 class WP_List_Table {
 
 	public $_args = ['plural' => 'items'];
 
 	public function current_action() {
 		return $_REQUEST['action'] ?? false;
+	}
+
+	public function row_actions($actions) {
+		return implode(' | ', $actions);
 	}
 
 }
@@ -75,6 +82,14 @@ function admin_url($path = '') {
 
 function add_query_arg($args, $url) {
 	return $url . (str_contains($url, '?') ? '&' : '?') . urldecode(http_build_query($args));
+}
+
+function wp_nonce_url($url, $action) {
+	return esc_html(add_query_arg(['_wpnonce' => "nonce-$action"], $url));
+}
+
+function wp_safe_redirect($url) {
+	throw new FakeWpRedirect($url);
 }
 
 function do_action() {}

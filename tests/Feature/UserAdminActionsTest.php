@@ -7,6 +7,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Queue;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use WPSP\App\Http\Requests\UsersUpdateRequest;
@@ -14,13 +15,14 @@ use WPSP\App\Models\UsersModel;
 use WPSP\App\Policies\UsersModelPolicy;
 use WPSP\App\Widen\Routes\RouteMap;
 use WPSP\App\Widen\Routes\AdminPages\AdminPages as AdminPagesRoute;
+use WPSP\App\WordPress\ListTables\Users;
 use WPSP\Routes\AdminPages;
 use WPSP\Tests\TestCase;
 
-/** Form sửa một người dùng, chạy đúng như trong wp-admin: route → middleware → policy → action. */
+/** Sửa và xóa một người dùng trong danh sách, chạy đúng như trong wp-admin: route → middleware → policy → action. */
 #[RunTestsInSeparateProcesses]
 #[PreserveGlobalState(false)]
-class UserEditFormTest extends TestCase {
+class UserAdminActionsTest extends TestCase {
 
 	use RefreshDatabase;
 
@@ -31,7 +33,7 @@ class UserEditFormTest extends TestCase {
 
 		parent::setUp();
 
-		$GLOBALS['fake_wp']['caps'] = ['read', 'administrator', 'manage_options', 'edit_users'];
+		$GLOBALS['fake_wp']['caps'] = ['read', 'administrator', 'manage_options', 'edit_users', 'delete_users'];
 
 		// Sửa người dùng thì có email báo cho quản trị viên.
 		Queue::fake();
@@ -52,13 +54,17 @@ class UserEditFormTest extends TestCase {
 		]));
 	}
 
-	/** Policy mẫu từ chối mọi lần sửa. Policy này cho sửa đúng một người. */
-	private function allowEditing(UsersModel $user): void {
+	/** Policy mẫu từ chối mọi lần sửa, xóa. Policy này cho sửa, xóa đúng một người. */
+	private function allow(UsersModel $user): void {
 		$policy = new class extends UsersModelPolicy {
 
 			public static int $id;
 
 			public function update($user, ?UsersModel $model = null) {
+				return $model?->id === self::$id;
+			}
+
+			public function delete($user, ?UsersModel $model = null) {
 				return $model?->id === self::$id;
 			}
 
@@ -70,13 +76,16 @@ class UserEditFormTest extends TestCase {
 
 	/** Mở (GET) hoặc lưu (POST) form của người dùng có id này. */
 	private function visit(string $method, int $id, array $data = []): void {
-		$request = Request::create("/wp-admin/admin.php?page=wpsp&tab=users&doaction=edit&id=$id", $method, $data);
+		$this->runRoute($method === 'GET' ? 'edit' : 'update', Request::create("/wp-admin/admin.php?page=wpsp&tab=users&doaction=edit&id=$id", $method, $data));
+	}
+
+	private function runRoute(string $name, Request $request): void {
 		$request->setUserResolver(fn() => auth()->user());
 		$request->setLaravelSession($this->app['session.store']);
 		$this->app->instance('request', $request);
 		$_REQUEST = $request->all();
 
-		$route  = RouteMap::instance()->getMap()['AdminPages'][$method === 'GET' ? 'wpsp.users.edit' : 'wpsp.users.update']['route_data'];
+		$route  = RouteMap::instance()->getMap()['AdminPages']["wpsp.users.$name"]['route_data'];
 		$router = new AdminPagesRoute();
 		(fn() => $this->request = $request)->call($router);
 		$router->execute($route);
@@ -119,7 +128,7 @@ class UserEditFormTest extends TestCase {
 	 */
 
 	public function test_the_form_opens_with_the_user_in_the_url() {
-		$this->allowEditing($this->user);
+		$this->allow($this->user);
 
 		$this->visit('GET', $this->user->id);
 
@@ -130,7 +139,7 @@ class UserEditFormTest extends TestCase {
 	}
 
 	public function test_saving_updates_the_user_and_returns_to_the_form() {
-		$this->allowEditing($this->user);
+		$this->allow($this->user);
 
 		$url = $this->save(['name' => 'new name', 'email' => 'someone@example.test']);
 
@@ -145,7 +154,7 @@ class UserEditFormTest extends TestCase {
 	}
 
 	public function test_a_new_email_requires_a_new_verification() {
-		$this->allowEditing($this->user);
+		$this->allow($this->user);
 
 		$this->save(['name' => 'someone', 'email' => 'new@example.test']);
 
@@ -154,7 +163,7 @@ class UserEditFormTest extends TestCase {
 	}
 
 	public function test_the_policy_decides_for_the_user_in_the_url() {
-		$this->allowEditing(auth()->user());
+		$this->allow(auth()->user());
 
 		$this->assertRefused('GET');
 		$this->assertRefused('POST');
@@ -166,7 +175,7 @@ class UserEditFormTest extends TestCase {
 	}
 
 	public function test_saving_requires_a_valid_nonce() {
-		$this->allowEditing($this->user);
+		$this->allow($this->user);
 		$this->expectException(\FakeWpDie::class);
 		$this->expectExceptionCode(403);
 
@@ -174,12 +183,68 @@ class UserEditFormTest extends TestCase {
 	}
 
 	public function test_an_unknown_user_is_not_found() {
-		$this->allowEditing($this->user);
+		$this->allow($this->user);
 		$this->expectException(\FakeWpDie::class);
 		$this->expectExceptionCode(404);
 
 		$this->visit('GET', 999);
 	}
+
+	/*
+	 * Xóa.
+	 */
+
+	/** Bấm link Delete của người dùng trong danh sách. $pattern, $replacement sửa địa chỉ của link trước khi bấm. */
+	private function clickDelete(string $pattern = '/^/', string $replacement = ''): void {
+		$table = (new \ReflectionClass(Users::class))->newInstanceWithoutConstructor();
+		preg_match('/href="([^"]+)">Delete</', $table->column_name(['id' => $this->user->id, 'name' => 'someone']), $link);
+
+		$this->runRoute('delete', Request::create(preg_replace($pattern, $replacement, html_entity_decode($link[1]))));
+	}
+
+	public function test_the_delete_link_deletes_only_that_user_and_returns_to_the_list() {
+		$this->allow($this->user);
+
+		try {
+			$this->clickDelete();
+			$this->fail('No redirect.');
+		}
+		catch (\FakeWpRedirect $e) {
+			$this->assertSame('http://localhost/wp-admin/admin.php?page=wpsp&tab=users&deleted=true', $e->getMessage());
+		}
+
+		$this->assertNull($this->user->fresh());
+		$this->assertSame(1, UsersModel::query()->count());
+	}
+
+	public static function refusedDeletes(): array {
+		return [
+			'sample policy'         => [false, 'delete_users'],
+			'no permission'         => [true, 'edit_users'],
+			'no nonce'              => [true, 'delete_users', '/&_wpnonce=.*/', ''],
+			'nonce of another user' => [true, 'delete_users', '/(_wpnonce=.*_)\d+/', '${1}999'],
+		];
+	}
+
+	#[DataProvider('refusedDeletes')]
+	public function test_deleting_is_refused(bool $allowed, string $capability, string ...$change) {
+		$GLOBALS['fake_wp']['caps'] = ['read', 'administrator', 'manage_options', $capability];
+		if ($allowed) $this->allow($this->user);
+
+		try {
+			$this->clickDelete(...$change);
+			$this->fail('Not refused.');
+		}
+		catch (\FakeWpDie $e) {
+			$this->assertSame(403, $e->getCode());
+		}
+
+		$this->assertNotNull($this->user->fresh());
+	}
+
+	/*
+	 *
+	 */
 
 	public function test_the_edited_user_may_keep_the_name_and_email_but_not_take_those_of_another() {
 		$passes = function(string $name) {

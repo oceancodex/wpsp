@@ -93,7 +93,7 @@ class AdminPages {
 //				Route::get('wpsp&tab=users&doaction=show&user_id=(?P<user_id>\d+)(?P<n>&?)(?P<queries>.*)', [wpsp_tab_users::class, 'show'])->name('show');
 				Route::get('wpsp&tab=users&doaction=edit&id=(?P<user>\d+)', [wpsp_tab_users::class, 'edit'])->can('update', 'user')->middleware(AdministratorCapability::class)->name('edit');
 				Route::post('wpsp&tab=users&doaction=edit&id=(?P<user>\d+)', [wpsp_tab_users::class, 'update'])->middleware(AdministratorCapability::class)->name('update');
-				Route::get('wpsp&tab=users&doaction=delete&id=(?P<id>\d+)', [wpsp_tab_users::class, 'delete'])->middleware(AdministratorCapability::class)->name('delete');
+				Route::get('wpsp&tab=users&doaction=delete&id=(?P<user>\d+)', [wpsp_tab_users::class, 'destroy'])->can('delete', 'user')->middleware(AdministratorCapability::class)->name('delete');
 			});
 			Route::get('wpsp&tab=activity_log', [wpsp_tab_activity_log::class, 'index'])->middleware(SharedDataCapability::class)->name('activity_log');
 //			Route::get('wpsp&tab=activity_log', [wpsp_tab_activity_log::class, 'index'])->can('administrator')->name('activity_log');
