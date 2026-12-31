@@ -157,6 +157,15 @@ location ~ ^/wp-content/uploads/my-new-plugin/(?!app/public/) {
 
 The second rule protects the storage folder, see below. Its name is the short name of your project (`mnp` in the example above): replace `my-new-plugin` in this rule with it.
 
+### Maintenance mode
+
+`php artisan down` closes the front pages, REST API, Ajax actions and package URLs of your plugin with a `503` response. The rest of the WordPress site, the admin pages of your plugin and their Ajax calls (for users with `manage_options`) keep working. Run `php artisan up` to open them again.
+
+- `--secret=your-secret`: open `https://domain.com/your-secret` to keep using the plugin during maintenance. Administrators need it too.
+- `--retry`, `--refresh`, `--redirect`, `--render` and `--status` work as in Laravel. The REST API and Ajax always receive an error code, never a redirect or an HTML page.
+- On multisite, it applies to every site of the network.
+- A page cache plugin can keep showing cached pages: clear its cache after you run the command.
+
 ### Data on your users' sites
 
 - **Files** are stored in `wp-content/uploads/<short name>` (uploads, logs, cache, sessions), because WordPress deletes the whole plugin folder on every update. To use another folder, change `storagePath()` in `WPSP.php`. On Apache and LiteSpeed the folder is protected by its own `.htaccess`; only `app/public` can be opened in a browser.

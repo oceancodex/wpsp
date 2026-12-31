@@ -28,6 +28,7 @@
         <env name="WPSP_DB_CONNECTION" value="sqlite"/>
         <env name="WPSP_DB_DATABASE" value=":memory:"/>
         <env name="WPSP_DB_URL" value=""/>
+        <env name="WPSP_DB_QUEUE_CONNECTION" value="sqlite"/>
         <env name="WPSP_MAIL_MAILER" value="array"/>
         <env name="WPSP_QUEUE_CONNECTION" value="sync"/>
         <env name="WPSP_SESSION_DRIVER" value="array"/>

@@ -85,7 +85,7 @@ class SanctumMiddleware {
 			}
 
 			if (!$passed) {
-				return $this->unauthorized(Funcs::trans('The token does not have the ability: :ability', ['ability' => $abilityCheck], true));
+				return $this->unauthorized(Funcs::trans('The token does not have the ability: :ability', ['ability' => $abilityCheck], true), Response::HTTP_FORBIDDEN);
 			}
 		}
 
@@ -94,13 +94,13 @@ class SanctumMiddleware {
 	}
 
 	/**
-	 * Response trả về khi không có quyền
+	 * Response trả về khi token không hợp lệ (401) hoặc thiếu quyền (403).
 	 */
-	private function unauthorized(string $message) {
+	private function unauthorized(string $message, int $status = Response::HTTP_UNAUTHORIZED) {
 		return response()->json([
 			'success' => false,
 			'message' => $message,
-		], Response::HTTP_UNAUTHORIZED);
+		], $status);
 	}
 
 }

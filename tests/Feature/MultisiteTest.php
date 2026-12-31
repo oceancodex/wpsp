@@ -4,6 +4,7 @@ namespace WPSP\Tests\Feature;
 
 use Illuminate\Queue\WorkerOptions;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
 use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
@@ -62,6 +63,22 @@ class MultisiteTest extends TestCase {
 		finally {
 			restore_current_blog();
 		}
+	}
+
+	public function test_urls_follow_switch_to_blog() {
+		$this->start();
+		Route::get('demo', fn() => null)->name('demo');
+		Route::getRoutes()->refreshNameLookups();
+		$links = fn() => [url('/x'), route('demo')];
+
+		$this->assertSame(['https://main.test/x', 'https://main.test/demo'], $links());
+		$this->assertSame(['https://two.test/x', 'https://two.test/demo'], $this->onSite(2, $links));
+		$this->assertSame('https://main.test/three/x', $this->onSite(3, fn() => url('/x')));
+		$this->assertSame('https://main.test/x', url('/x'));
+
+		// Code của plugin tự đặt địa chỉ gốc thì giữ nguyên.
+		url()->forceRootUrl('https://cdn.test');
+		$this->assertSame('https://cdn.test/x', $this->onSite(2, fn() => url('/x')));
 	}
 
 	public function test_each_site_has_its_own_cache() {
