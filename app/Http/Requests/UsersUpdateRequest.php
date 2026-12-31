@@ -58,13 +58,13 @@ class UsersUpdateRequest extends FormRequest {
 				'required',
 				'string',
 				'max:255',
-				Rule::unique('users', 'name')->ignore($this->route('id') ?: $this->user()->id)
+				Rule::unique('users', 'name')->ignore($this->input_user_id ?: $this->route('id') ?: $this->user()->id)
 			],
 			'email' => [
 				'required',
 				'email',
 				'max:255',
-				Rule::unique('users', 'email')->ignore($this->route('id') ?: $this->user()->id)
+				Rule::unique('users', 'email')->ignore($this->input_user_id ?: $this->route('id') ?: $this->user()->id)
 			],
 		];
 	}

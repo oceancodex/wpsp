@@ -305,7 +305,7 @@ class Users extends BaseListTable {
 		$actions = [
 			'custom' => '<a href="/admin.php?page=custom&edit=' . $item['id'] . '">Custom</a>',
 			'show'   => '<a href="' . Funcs::route('AdminPages', 'wpsp.users.show', ['user' => $item['id']], true) . '">Show</a>',
-			'edit'   => '<a href="' . Funcs::route('AdminPages', 'wpsp.users.edit', ['id' => $item['id']], true) . '">Edit</a>',
+			'edit'   => '<a href="' . Funcs::route('AdminPages', 'wpsp.users.edit', ['user' => $item['id']], true) . '">Edit</a>',
 			'delete' => '<a href="' . Funcs::route('AdminPages', 'wpsp.users.delete', ['id' => $item['id']], true) . '">Delete</a>',
 		];
 

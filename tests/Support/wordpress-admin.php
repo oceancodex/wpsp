@@ -50,3 +50,39 @@ function absint($value) {
 }
 
 function add_action() {}
+
+function add_filter() {}
+
+function is_admin() {
+	return true;
+}
+
+function wp_doing_ajax() {
+	return false;
+}
+
+function wp_doing_cron() {
+	return false;
+}
+
+function is_user_logged_in() {
+	return true;
+}
+
+function admin_url($path = '') {
+	return 'http://localhost/wp-admin/' . $path;
+}
+
+function add_query_arg($args, $url) {
+	return $url . (str_contains($url, '?') ? '&' : '?') . urldecode(http_build_query($args));
+}
+
+function do_action() {}
+
+function status_header() {}
+
+function nocache_headers() {}
+
+function esc_html($text) {
+	return htmlspecialchars((string)$text, ENT_QUOTES);
+}

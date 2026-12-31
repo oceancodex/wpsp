@@ -281,7 +281,7 @@ class wpsp_tab_users extends BaseAdminPage {
 		}
 	}
 
-	public function edit(Request $request, UsersModel|int|null $user) {
+	public function edit(Request $request, UsersModel $user) {
 		try {
 			if (!$request->user()->can('update', $user)) { // Sử dụng Gate/Policies
 //			if (!$request->user()?->hasRole('super_admin')) {
@@ -294,16 +294,18 @@ class wpsp_tab_users extends BaseAdminPage {
 		}
 
 		$action = $this->request->get('doaction');
-		if ($action == 'edit' && $user) {
-			// Select user and test ModelNotFoundException.
-			$selectedUser = UsersModel::query()->findOrFail($user);
-			wpsp_view_inject('admin-pages.wpsp.users', function($view) use ($selectedUser) {
-				$view->with('selected_user', $selectedUser);
+		if ($action == 'edit') {
+			// $user đã được tìm theo id trong URL, id không tồn tại thì ra trang 404 (ModelNotFoundException) trước khi vào đây.
+			wpsp_view_inject('admin-pages.wpsp.users', function($view) use ($user) {
+				$view->with('selected_user', $user);
 			});
 		}
 	}
 
-	public function update(Request $request, $id) {
+	/**
+	 * Tham số phải tên là "user" như trong authorizeResource() ở trên, nếu không UsersModelPolicy::update() không nhận được user cần sửa.
+	 */
+	public function update(Request $request, UsersModel $user) {
 		$this->verifyAdminAction('wpsp_update_user', 'edit_users');
 
 //		try {
@@ -330,11 +332,9 @@ class wpsp_tab_users extends BaseAdminPage {
 			 * => Nếu không hợp lệ sẽ redirect()->back()->withErrors($validator)->withInput()
 			 */
 			$formRequest = UsersUpdateRequest::createFrom($request);
-			$formRequest->input_user_id = $id;
+			$formRequest->input_user_id = $user->id;
 			$formRequest->setContainer(Funcs::app());
 			$formRequest->validateResolved();
-
-			$user = UsersModel::query()->find($id);
 
 			$user->fill([
 				'name'  => $name,
@@ -356,7 +356,7 @@ class wpsp_tab_users extends BaseAdminPage {
 //				Funcs::notice(Funcs::trans('Updated successfully', null, true), 'success');
 //				Event::dispatch(new UsersUpdatedEvent($cacheUser));
 				response()->redirectTo(Funcs::route('AdminPages', 'wpsp.users.edit', [
-					'id'      => $id,
+					'user'    => $user->id,
 					'updated' => true,
 				], true))->withInput()->send();
 //				redirect()->back()->withInput()->with(['success' => true])->send();
@@ -364,7 +364,7 @@ class wpsp_tab_users extends BaseAdminPage {
 			else {
 //				Funcs::notice(Funcs::trans('Update failed', null, true), 'error');
 				response()->redirectTo(Funcs::route('AdminPages', 'wpsp.users.edit', [
-					'id'    => $id,
+					'user'  => $user->id,
 					'error' => 'Update failed',
 				], true))->withInput()->send();
 //				redirect()->back()->withInput()->with(['success' => '123'])->send();
