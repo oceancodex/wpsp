@@ -3,6 +3,7 @@
 namespace WPSP\App\WordPress\AdminPages\wpsp;
 
 use Illuminate\Http\Request;
+use WPSP\App\Http\Middleware\SharedDataCapability;
 use WPSP\App\Widen\Traits\InstancesTrait;
 use WPSP\App\Http\Requests\SettingsUpdateRequest;
 use WPSP\App\Models\SettingsModel;
@@ -213,7 +214,7 @@ class wpsp_tab_settings extends BaseAdminPage {
 	public function edit(Request $request, $id) {}
 
 	public function update(SettingsUpdateRequest $request) {
-		$this->verifyAdminAction('wpsp_save_settings');
+		$this->verifyAdminAction('wpsp_save_settings', SharedDataCapability::name());
 //		dd($this->request->route());
 
 //		try {

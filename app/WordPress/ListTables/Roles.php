@@ -2,6 +2,7 @@
 
 namespace WPSP\App\WordPress\ListTables;
 
+use WPSP\App\Http\Middleware\SharedDataCapability;
 use WPSP\App\Services\TestService;
 use WPSP\App\Widen\Support\Facades\Cache;
 use WPSP\App\Widen\Traits\InstancesTrait;
@@ -185,28 +186,19 @@ class Roles extends BaseListTable {
 	 * Xử lý bulk action khi user bấm Apply.
 	 */
 	public function process_bulk_action() {
-		// Nếu không có action, không thực thi.
-		if (!$this->current_action()) {
+		// Trả về action đang gửi lên, đã kiểm tra nonce và quyền. Không có action thì không thực thi.
+		$action = $this->verifiedBulkAction(SharedDataCapability::name());
+
+		if (!$action) {
 			return;
 		}
 
-		// Kiểm tra nonce bảo mật
-		if (!empty($_REQUEST['_wpnonce']) && $nonce = $_REQUEST['_wpnonce']) {
+		// Bulk delete
+		if ($action === 'delete') {
+			RoleModel::query()->whereIn('id', $this->selectedItems())->delete();
 
-			if (!wp_verify_nonce($nonce, 'bulk-' . $this->_args['plural'])) {
-				wp_die('Sorry, you are not allowed to access this page.');
-			}
-
-			// Bulk delete
-			if ('delete' === $this->current_action()) {
-				$items = $this->request->query('items');
-				if (!empty($items)) {
-					RoleModel::query()->whereIn('id', $items)->delete();
-				}
-
-				// Notice hiển thị trên admin
-				Funcs::notice(Funcs::trans('Deleted successfully'), 'success');
-			}
+			// Notice hiển thị trên admin
+			Funcs::notice(Funcs::trans('Deleted successfully'), 'success');
 		}
 
 		// Chuyển hướng, loại bỏ các params thừa.

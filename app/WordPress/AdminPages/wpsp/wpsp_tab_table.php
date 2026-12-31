@@ -3,6 +3,7 @@
 namespace WPSP\App\WordPress\AdminPages\wpsp;
 
 use Illuminate\Http\Request;
+use WPSP\App\Http\Middleware\SharedDataCapability;
 use WPSP\App\Widen\Traits\InstancesTrait;
 use WPSP\App\Models\SettingsModel;
 use WPSP\Funcs;
@@ -182,7 +183,7 @@ class wpsp_tab_table extends BaseAdminPage {
 	public function edit(Request $request, $id) {}
 
 	public function update(Request $request) {
-		$this->verifyAdminAction('wpsp_create_setting');
+		$this->verifyAdminAction('wpsp_create_setting', SharedDataCapability::name());
 		try {
 			$key = $this->request->get('key');
 			if (!$key) throw new \Exception('Key is required. Please try again.');

@@ -3,6 +3,7 @@
 namespace WPSP\App\WordPress\AdminPages\wpsp;
 
 use Illuminate\Http\Request;
+use WPSP\App\Http\Middleware\SharedDataCapability;
 use WPSP\App\Widen\Traits\InstancesTrait;
 use WPSP\App\Widen\Support\Facades\View;
 use WPSP\App\Widen\Support\Facades\WPRoles;
@@ -193,7 +194,7 @@ class wpsp_tab_roles extends BaseAdminPage {
 	public function edit(Request $request, $id) {}
 
 	public function update(Request $request) {
-		$this->verifyAdminAction('wpsp_create_role');
+		$this->verifyAdminAction('wpsp_create_role', SharedDataCapability::name());
 		try {
 			$name = $this->request->get('name');
 			if (!$name) throw new \Exception('Name is required. Please try again.');

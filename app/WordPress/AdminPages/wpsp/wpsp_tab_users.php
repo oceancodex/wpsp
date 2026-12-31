@@ -5,6 +5,7 @@ namespace WPSP\App\WordPress\AdminPages\wpsp;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use WPSP\App\Http\Middleware\SharedDataCapability;
 use WPSP\App\Widen\Traits\InstancesTrait;
 use WPSP\App\Http\Requests\UsersUpdateRequest;
 use WPSP\App\Models\UsersModel;
@@ -335,10 +336,17 @@ class wpsp_tab_users extends BaseAdminPage {
 
 			$user = UsersModel::query()->find($id);
 
-			$updated = $user->update([
+			$user->fill([
 				'name'  => $name,
 				'email' => $email,
 			]);
+
+			// Email mới chưa được xác minh.
+			if ($user->isDirty('email')) {
+				$user->email_verified_at = null;
+			}
+
+			$updated = $user->save();
 
 
 			/**
@@ -380,7 +388,7 @@ class wpsp_tab_users extends BaseAdminPage {
 
 		if ($items && $bulkEdit) {
 			// Route này chạy ở "init" cho mọi URL tab=users → phải tự kiểm tra quyền + nonce của form bulk edit.
-			$this->verifyAdminAction('wpsp_bulk_edit_users', 'manage_options', '_wpsp_bulk_nonce');
+			$this->verifyAdminAction('wpsp_bulk_edit_users', SharedDataCapability::name(), '_wpsp_bulk_nonce');
 
 			// Chỉ cho phép cập nhật các cột có trong form bulk edit (không cho ghi password, api_token...).
 			$allowedColumns = ['name', 'email'];
@@ -395,9 +403,19 @@ class wpsp_tab_users extends BaseAdminPage {
 			}
 
 			try {
-				$updated = UsersModel::query()
-					->whereIn('id', $items)
-					->update($bulkEdit);
+				$updated = UsersModel::query()->getConnection()->transaction(function() use ($items, $bulkEdit) {
+					// Email mới chưa được xác minh.
+					if (isset($bulkEdit['email'])) {
+						UsersModel::query()
+							->whereIn('id', $items)
+							->where('email', '!=', $bulkEdit['email'])
+							->update(['email_verified_at' => null]);
+					}
+
+					return UsersModel::query()
+						->whereIn('id', $items)
+						->update($bulkEdit);
+				});
 				$message = 'Updated successfully';
 			} catch (\Exception $e) {
 				$updated = false;

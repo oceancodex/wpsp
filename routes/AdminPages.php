@@ -10,6 +10,7 @@ use WPSP\App\Widen\Routes\AdminPages\AdminPages as Route;
 use WPSP\App\Http\Middleware\AdministratorCapability;
 use WPSP\App\Http\Middleware\AuthenticationMiddleware;
 use WPSP\App\Http\Middleware\EditorCapability;
+use WPSP\App\Http\Middleware\SharedDataCapability;
 use WPSP\App\WordPress\AdminPages\wpsp\wpsp;
 use WPSP\App\WordPress\AdminPages\wpsp\wpsp_child_example;
 use WPSP\App\WordPress\AdminPages\wpsp\wpsp_child_post_type_wpsp_content;
@@ -48,38 +49,39 @@ class AdminPages {
 			Route::get('wpsp&tab=dashboard', [wpsp_tab_dashboard::class, 'index'])->name('dashboard');
 			Route::name('license.')->middleware([
 				'relation' => 'AND',
-				[AdministratorCapability::class, 'handle'],
+				[SharedDataCapability::class, 'handle'],
 //				[TestMiddleware::class, 'handle'],
 				[AuthenticationMiddleware::class, 'handle'],
 			])->group(function() {
 				Route::get('wpsp&tab=license', [wpsp_tab_license::class, 'index'])->name('index');
 				Route::middleware(PreventRequestForgeryWithoutOrigin::class)->post('wpsp&tab=license', [wpsp_tab_license::class, 'update'])->name('update');
 			});
-			Route::get('wpsp&tab=database', [wpsp_tab_database::class, 'index'])->name('database');
+			Route::get('wpsp&tab=database', [wpsp_tab_database::class, 'index'])->middleware(SharedDataCapability::class)->name('database');
 			Route::name('settings.')->middleware([
 				'relation' => 'OR',
-				'can:administrator',
+				[SharedDataCapability::class, 'handle'],
+//				'can:administrator',
 //				[AuthenticationMiddleware::class],
 //				VerifiedUserMiddleware::class
 			])->group(function() {
 				Route::get('wpsp&tab=settings', [wpsp_tab_settings::class, 'index'])->name('index');
 				Route::post('wpsp&tab=settings', [wpsp_tab_settings::class, 'update'])->name('update');
 			});
-			Route::get('wpsp&tab=tools', [wpsp_tab_tools::class, 'index'])->name('tools');
-			Route::name('table.')->group(function() {
+			Route::get('wpsp&tab=tools', [wpsp_tab_tools::class, 'index'])->middleware(SharedDataCapability::class)->name('tools');
+			Route::name('table.')->middleware(SharedDataCapability::class)->group(function() {
 				Route::get('wpsp&tab=table', [wpsp_tab_table::class, 'index'])->name('index');
 				Route::post('wpsp&tab=table', [wpsp_tab_table::class, 'update'])->name('update');
 			});
-			Route::name('roles.')->group(function() {
+			Route::name('roles.')->middleware(SharedDataCapability::class)->group(function() {
 				Route::get('wpsp&tab=roles', [wpsp_tab_roles::class, 'index'])->name('index');
 				Route::post('wpsp&tab=roles', [wpsp_tab_roles::class, 'update'])->name('update');
 				Route::get('wpsp&tab=roles&doaction=refresh', [wpsp_tab_roles::class, 'refresh'])->name('refresh');
 			});
-			Route::name('permissions.')->group(function() {
+			Route::name('permissions.')->middleware(SharedDataCapability::class)->group(function() {
 				Route::get('wpsp&tab=permissions', [wpsp_tab_permissions::class, 'index'])->name('index');
 //				Route::post('wpsp&tab=permissions', [wpsp_tab_permissions::class, 'update'])->name('update');
 			});
-			Route::name('users.')->group(function() {
+			Route::name('users.')->middleware(SharedDataCapability::class)->group(function() {
 				Route::get('wpsp&tab=users', [wpsp_tab_users::class, 'index'])->name('list');
 //				Route::get('wpsp&tab=users(?P<n>&?)(?P<queries>.*)', [wpsp_tab_users::class, 'index'])->name('list'); // [1] Khớp với URL có params và callback "index".
 				Route::get('wpsp&tab=users(?P<n>&?)(?P<queries>.*)', [wpsp_tab_users::class, 'bulkUpdate'])->name('bulk_update');
@@ -93,7 +95,7 @@ class AdminPages {
 				Route::post('wpsp&tab=users&doaction=edit&id=(?P<id>\d+)', [wpsp_tab_users::class, 'update'])->middleware(AdministratorCapability::class)->name('update');
 				Route::get('wpsp&tab=users&doaction=delete&id=(?P<id>\d+)', [wpsp_tab_users::class, 'delete'])->middleware(AdministratorCapability::class)->name('delete');
 			});
-			Route::get('wpsp&tab=activity_log', [wpsp_tab_activity_log::class, 'index'])->name('activity_log');
+			Route::get('wpsp&tab=activity_log', [wpsp_tab_activity_log::class, 'index'])->middleware(SharedDataCapability::class)->name('activity_log');
 //			Route::get('wpsp&tab=activity_log', [wpsp_tab_activity_log::class, 'index'])->can('administrator')->name('activity_log');
 //			Route::get('wpsp&tab=activity_log', [wpsp_tab_activity_log::class, 'index'])->can('view', \WP_User::class)->name('activity_log');
 //			Route::get('wpsp&tab=activity_log', [wpsp_tab_activity_log::class, 'index'])->middleware('can:administrator')->name('activity_log');
