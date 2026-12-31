@@ -25,8 +25,7 @@
 	"script":          "file:./script.js",
 	"viewScript":      "file:./view.js",
 	"editorScript":    "file:./index.js",
-	"style":           "file:./style.css",
-	"viewStyle":       "file:./view.css",
+	"style":           "file:./style-index.css",
 	"editorStyle":     "file:./index.css",
 	"render":          "file:./render.blade.php"
 }
