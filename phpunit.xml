@@ -19,6 +19,8 @@
     </source>
     <php>
         <env name="WPSP_APP_ENV" value="testing"/>
+        <!-- Khoá chỉ dùng cho test, để chạy được khi chưa có .env (vừa clone, CI). -->
+        <env name="WPSP_APP_KEY" value="base64:JDyKft0RC+VsJtRdm9Wcfx3jR4yHwipIcFrcrsxHVw8="/>
         <env name="WPSP_APP_MAINTENANCE_DRIVER" value="file"/>
         <env name="WPSP_BCRYPT_ROUNDS" value="4"/>
         <env name="WPSP_BROADCAST_CONNECTION" value="null"/>

@@ -127,6 +127,18 @@ return [
 
 	'prefix' => env('WPSP_CACHE_PREFIX', Str::slug((string) env('WPSP_APP_SHORT_NAME', 'wpsp')).'-cache-'),
 
+	/*
+	|--------------------------------------------------------------------------
+	| Multisite
+	|--------------------------------------------------------------------------
+	|
+	| true: mỗi site con có cache riêng. false: mọi site trong mạng dùng chung cache.
+	| Website thường không bị ảnh hưởng.
+	|
+	*/
+
+	'per_site' => true,
+
     /*
     |--------------------------------------------------------------------------
     | Serializable Classes
