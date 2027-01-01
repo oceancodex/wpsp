@@ -3,6 +3,7 @@
 namespace WPSP\App\WordPress\AdminPages\wpsp;
 
 use Illuminate\Http\Request;
+use WPSP\App\Http\Middleware\SharedDataCapability;
 use WPSP\App\Jobs\TestJob;
 use WPSP\App\Models\SettingsModel;
 use WPSP\App\Models\UsersModel;
@@ -410,7 +411,8 @@ class wpsp extends BaseAdminPage {
 			Funcs::config('app.short_name') . '_localize',
 			[
 				'ajax_url'   => admin_url('admin-ajax.php'),
-				'nonce'      => wp_create_nonce(Funcs::config('app.short_name')),
+				// Nonce của action "wpsp_handle_database": chỉ in ra cho người được phép dùng.
+				'nonce'      => current_user_can(SharedDataCapability::name()) ? wp_create_nonce(Funcs::config('app.short_name')) : '',
 				'public_url' => Funcs::instance()->_getPublicUrl(),
 			]
 		);

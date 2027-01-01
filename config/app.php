@@ -1,5 +1,9 @@
 <?php
 
+// Quyền mở các công cụ quản trị trong "package_routes". Dữ liệu của chúng dùng chung cho cả mạng trên multisite,
+// nên quản trị viên của một site con không được xem (giống App\Http\Middleware\SharedDataCapability).
+$adminCapability = function_exists('is_multisite') && is_multisite() ? 'manage_network_options' : 'manage_options';
+
 return [
 
     /*
@@ -153,6 +157,18 @@ return [
 		),
 	],
 
+	/*
+	|--------------------------------------------------------------------------
+	| License server
+	|--------------------------------------------------------------------------
+	|
+	| Địa chỉ API kiểm tra license key (xem app/WordPress/License/License.php).
+	| Để trống: không gửi license key đi đâu cả.
+	|
+	*/
+
+	'license_check_url' => '',
+
     /*
     |--------------------------------------------------------------------------
     | Maintenance Mode Driver
@@ -211,26 +227,26 @@ return [
 		'paddle/*',                                     // Cashier (Paddle): webhook
 
 		// --- Công cụ quản trị: lộ dữ liệu của website nếu mở cho mọi người ---
-		'telescope*'             => 'manage_options',   // Telescope
-		'horizon*'               => 'manage_options',   // Horizon
-		'pulse*'                 => 'manage_options',   // Pulse
-		'log-viewer*'            => 'manage_options',   // Opcodes Log Viewer
-		'graphiql*'              => 'manage_options',   // GraphiQL
-		'nova*'                  => 'manage_options',   // Nova: nova, nova-api, nova-vendor
+		'telescope*'             => $adminCapability,   // Telescope
+		'horizon*'               => $adminCapability,   // Horizon
+		'pulse*'                 => $adminCapability,   // Pulse
+		'log-viewer*'            => $adminCapability,   // Opcodes Log Viewer
+		'graphiql*'              => $adminCapability,   // GraphiQL
+		'nova*'                  => $adminCapability,   // Nova: nova, nova-api, nova-vendor
 
 		// --- Tài liệu API: đổi thành null nếu muốn ai cũng xem được ---
-		'docs'                   => 'manage_options',   // Scribe, L5 Swagger
-		'docs.*'                 => 'manage_options',   // Scribe: docs.postman, docs.openapi
-		'docs/*'                 => 'manage_options',   // Scramble: docs/api; L5 Swagger: docs/asset
-		'api/documentation'      => 'manage_options',   // L5 Swagger
-		'api/oauth2-callback'    => 'manage_options',   // L5 Swagger
+		'docs'                   => $adminCapability,   // Scribe, L5 Swagger
+		'docs.*'                 => $adminCapability,   // Scribe: docs.postman, docs.openapi
+		'docs/*'                 => $adminCapability,   // Scramble: docs/api; L5 Swagger: docs/asset
+		'api/documentation'      => $adminCapability,   // L5 Swagger
+		'api/oauth2-callback'    => $adminCapability,   // L5 Swagger
 
 		// --- Công cụ lập trình ---
 		'_debugbar/*',                                 // Debugbar: chỉ có khi bật debug, tự kiểm tra IP. Đặt WPSP_DEBUGBAR_ROUTE_DOMAIN="" trong .env.
-		'clockwork*'             => 'manage_options',   // Clockwork
-		'__clockwork/*'          => 'manage_options',   // Clockwork
-		'_ignition/*'            => 'manage_options',   // Ignition
-		'_boost/*'               => 'manage_options',   // Boost
+		'clockwork*'             => $adminCapability,   // Clockwork
+		'__clockwork/*'          => $adminCapability,   // Clockwork
+		'_ignition/*'            => $adminCapability,   // Ignition
+		'_boost/*'               => $adminCapability,   // Boost
 
 		/**
 		 * Các địa chỉ dưới đây có sẵn trong mọi plugin WPSP hoặc dễ trùng với WordPress, nên chỉ bật khi cần.

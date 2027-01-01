@@ -72,12 +72,12 @@ Most Laravel packages work after `composer require`. Some of them need one more 
   ```php
   'package_routes' => [
       'livewire*',                       // Everyone. The package checks the request itself.
-      'telescope*' => 'manage_options',  // Only WordPress users with this capability.
+      'telescope*' => $adminCapability,  // Only administrators (multisite: network administrators). Any WordPress capability works here.
       'graphiql*'  => false,             // Turned off.
   ],
   ```
 
-  - Dashboards such as Telescope, Horizon, Pulse and Log Viewer also have their own check outside of the `local` environment. Allow your administrators in it, e.g. `Gate::define('viewTelescope', fn($user = null) => current_user_can('manage_options'));`.
+  - Dashboards such as Telescope, Horizon, Pulse and Log Viewer also have their own check outside of the `local` environment. Allow your administrators in it, e.g. `Gate::define('viewTelescope', fn($user = null) => current_user_can(SharedDataCapability::name()));`. `App\Http\Middleware\SharedDataCapability` gives `manage_options`, or `manage_network_options` on multisite, where these packages store the data of the whole network.
   - Packages whose routes use the `auth` middleware (Laravel Filemanager...) need a user logged in to Laravel. Change the middleware in the config of the package if you want to rely on the WordPress capability only.
   - If you change the URL of a package in its config, change it in `package_routes` too. When several WPSP plugins on the same site use the same package, give each one its own URL.
   - Use a URL other than `admin` for a Filament panel and other than `login` for Fortify: WordPress uses them.

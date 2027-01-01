@@ -22,6 +22,10 @@ class WP_List_Table {
 		return $_REQUEST['action'] ?? false;
 	}
 
+	public function get_items_per_page($option, $default = 20) {
+		return $default;
+	}
+
 	public function row_actions($actions) {
 		return implode(' | ', $actions);
 	}
@@ -134,4 +138,15 @@ function wp_create_nonce($action) {
 
 function wp_specialchars_decode($text, $quoteStyle = ENT_NOQUOTES) {
 	return htmlspecialchars_decode($text, $quoteStyle);
+}
+
+/** wp_send_json() của WordPress dừng request, ở đây ném exception, code là mã HTTP. */
+class FakeJsonResponse extends RuntimeException {}
+
+function wp_send_json($response, $status_code = null) {
+	throw new FakeJsonResponse($response['message'] ?? '', $status_code ?? 200);
+}
+
+function wp_localize_script($handle, $name, $data) {
+	$GLOBALS['fake_wp']['localized'][$name] = $data;
 }

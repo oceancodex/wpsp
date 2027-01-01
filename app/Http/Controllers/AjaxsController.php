@@ -3,6 +3,7 @@
 namespace WPSP\App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use WPSP\App\Http\Middleware\SharedDataCapability;
 use WPSP\App\Widen\Support\Facades\Migration;
 use WPSP\App\Widen\Support\Facades\RateLimiter;
 use WPSP\App\Widen\Traits\InstancesTrait;
@@ -18,8 +19,8 @@ class AjaxsController extends BaseController {
 	 */
 
 	public function handleDatabase() {
-		// Action này có thể xoá / migrate toàn bộ database của plugin → chỉ dành cho quản trị viên.
-		if (!current_user_can('manage_options')) {
+		// Action này có thể xoá / migrate toàn bộ database của plugin → chỉ dành cho quản trị viên (multisite: quản trị viên mạng).
+		if (!current_user_can(SharedDataCapability::name())) {
 			wp_send_json(Funcs::response(false, null, 'You are not allowed to perform this action.'), 403);
 		}
 

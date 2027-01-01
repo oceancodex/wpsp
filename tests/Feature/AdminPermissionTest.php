@@ -7,9 +7,11 @@ use Illuminate\Http\Request;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
+use WPSP\App\Http\Controllers\AjaxsController;
 use WPSP\App\Http\Middleware\SharedDataCapability;
 use WPSP\App\Models\UsersModel;
 use WPSP\App\Widen\Routes\RouteMap;
+use WPSP\App\WordPress\AdminPages\wpsp\wpsp;
 use WPSP\App\WordPress\AdminPages\wpsp\wpsp_tab_users;
 use WPSP\App\WordPress\ListTables;
 use WPSP\Routes\AdminPages;
@@ -118,6 +120,43 @@ class AdminPermissionTest extends TestCase {
 		}
 
 		$this->assertSame($allowed, $user->fresh() === null);
+	}
+
+	/** Action này xoá được mọi bảng của plugin, và không đi qua middleware của trang quản trị. */
+	#[DataProvider('people')]
+	public function test_the_database_ajax_action_checks_the_permission(array $caps, bool $multisite, bool $allowed) {
+		$this->actAs($caps, $multisite);
+
+		try {
+			$this->make(AjaxsController::class, $this->request(['type' => 'check_database_version_newest', 'nonce' => 'nonce-wpsp']))->handleDatabase();
+			$this->fail('There is no response.');
+		}
+		catch (\FakeJsonResponse $e) {
+			$this->assertSame($allowed ? 200 : 403, $e->getCode(), $e->getMessage());
+		}
+	}
+
+	#[DataProvider('people')]
+	public function test_the_database_nonce_is_only_printed_for_people_who_may_use_it(array $caps, bool $multisite, bool $allowed) {
+		require_once __DIR__ . '/../Support/wordpress-urls.php';
+		$this->actAs($caps, $multisite);
+
+		$this->make(wpsp::class, $this->request([]))->localizeScripts();
+
+		$this->assertSame($allowed ? 'nonce-wpsp' : '', $GLOBALS['fake_wp']['localized']['wpsp_localize']['nonce']);
+	}
+
+	/** Telescope, Log Viewer... cũng lưu dữ liệu của cả mạng. */
+	#[DataProvider('people')]
+	public function test_package_dashboards_check_the_permission(array $caps, bool $multisite, bool $allowed) {
+		$this->actAs($caps, $multisite);
+
+		$routes     = (require config_path('app.php'))['package_routes'];
+		$dashboards = ['telescope*', 'horizon*', 'pulse*', 'log-viewer*', 'graphiql*', 'nova*', 'docs', 'docs.*', 'docs/*', 'clockwork*', '_ignition/*', '_boost/*'];
+
+		foreach ($dashboards as $pattern) {
+			$this->assertSame($allowed, current_user_can($routes[$pattern]), $pattern);
+		}
 	}
 
 	/** Cả các bảng còn lại. */

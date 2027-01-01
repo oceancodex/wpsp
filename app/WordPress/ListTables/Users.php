@@ -96,13 +96,14 @@ class Users extends BaseListTable {
 		 */
 		$this->page    = $this->request->query('page');             // Slug admin page
 		$this->tab     = $this->request->query('tab');              // Tab hiện tại
-		$this->paged   = $this->request->query('paged') ?: 1;       // Số trang hiện tại
+		$this->paged   = max(1, (int)$this->request->query('paged'));       // Số trang hiện tại
 		$this->type    = $this->request->query('type');             // Lọc theo loại (có thể là "All", "Published", "Trashed")
 		$this->search  = is_string($search = $this->request->query('s')) ? trim($search) : null; // Từ khóa tìm kiếm
 
-		// Lấy sort từ URL (nếu không có thì dùng mặc định).
-		$this->orderby = $this->request->query('orderby') ?: $this->orderby;
-		$this->order   = $this->request->query('order') ?: $this->order;
+		// Lấy sort từ URL. Chỉ nhận những cột khai báo trong get_sortable_columns(), nếu không thì dùng mặc định.
+		$orderby       = $this->request->query('orderby');
+		$this->orderby = in_array($orderby, array_column($this->get_sortable_columns(), 0), true) ? $orderby : $this->orderby;
+		$this->order   = in_array($order = $this->request->query('order'), ['asc', 'desc'], true) ? $order : $this->order;
 
 		// Tất cả các filters.
 		$this->filters = $this->request->query('filters');          // Filters

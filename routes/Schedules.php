@@ -19,7 +19,7 @@ class Schedules {
 
 	public function schedules() {
 		// WordPress schedule system.
-		Route::schedule('wpsp_check_license', [CheckLicenseSchedule::class, 'handle'], ['interval' => 'wpsp_every_minute']);
+		Route::schedule('wpsp_check_license', [CheckLicenseSchedule::class, 'handle'], ['interval' => 'daily']);
 
 		// WPSP schedule system.
 		Schedule::name('WPSP')->call(function() { error_log('Schedule "WPSP" fired! - Closure function'); })->everyMinute();
