@@ -28,6 +28,12 @@ class WP_REST_Request {
 
 }
 
+class WP_REST_Response {
+
+	public function __construct(public $data = null, public int $status = 200) {}
+
+}
+
 function wp_send_json($response, $status_code = null) {
 	throw new FakeJsonResponse(json_decode(json_encode($response), true), $status_code ?? 200);
 }

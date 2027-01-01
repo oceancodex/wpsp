@@ -37,6 +37,8 @@ class RewriteFrontPageTest extends TestCase {
 		$this->assertSame([0, 'page', 0], [$query->queried_object->ID, $query->queried_object->post_type, $query->queried_object->post_parent]);
 		$this->assertSame(0, $query->queried_object_id);
 		$this->assertArrayNotHasKey('post', $GLOBALS);
+		// WordPress 6.4 đọc comment_count của $post khi in link RSS bình luận.
+		$this->assertSame('__return_false', $GLOBALS['fake_wp']['filters']['feed_links_extra_show_post_comments_feed']);
 	}
 
 	public function test_a_real_page_is_not_replaced() {

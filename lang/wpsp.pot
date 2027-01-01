@@ -171,6 +171,9 @@ msgstr ""
 msgid "Back to the home page"
 msgstr ""
 
+msgid "Your email address has been verified."
+msgstr ""
+
 msgid "System error"
 msgstr ""
 

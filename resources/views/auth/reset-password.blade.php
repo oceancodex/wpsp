@@ -14,7 +14,7 @@
     {{--    </div>--}}
 
     <div class="signIn">
-        Register
+        Reset password
     </div>
 
     <form method="POST" action="{{ wpsp_route('Apis', 'auth.reset_password', true) }}" class="form">

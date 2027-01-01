@@ -170,6 +170,9 @@ msgstr "Một email chứa liên kết xác thực đã được gửi lại đ�
 msgid "Back to the home page"
 msgstr "Quay về trang chủ"
 
+msgid "Your email address has been verified."
+msgstr "Địa chỉ email của bạn đã được xác thực."
+
 msgid "System error"
 msgstr "Lỗi hệ thống"
 

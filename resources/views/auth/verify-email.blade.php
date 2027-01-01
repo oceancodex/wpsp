@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="stylesheet" href="{{ wpsp_asset('auth/main.css') }}" />
-    <title>Sign in</title>
+    <title>Email verification</title>
 </head>
 
 <body>
@@ -17,7 +17,11 @@
         Email verification
     </div>
 
-    @if(isset($resend) && $resend)
+    @if(!empty($verified))
+        <div class="form">
+            {{ wpsp_trans('Your email address has been verified.', null, true) }} <a href="{{ home_url('/') }}">{{ wpsp_trans('Back to the home page', null, true) }}</a>.
+        </div>
+    @elseif(isset($resend) && $resend)
         <div class="form" style="background: #fffed3;">
             {{ wpsp_trans('A new verification link has been sent to your email address. Please check your inbox and activate your account.', null, true) }}
         </div>
@@ -27,9 +31,11 @@
         </div>
     @endif
 
+    @if(empty($verified))
     <div class="login-callout">
         {{ wpsp_trans('Did not receive the email?', null, true) }} <a href="{{ wpsp_route('RewriteFrontPages', 'verification.resend', true) }}">{{ wpsp_trans('Send again', null, true) }}</a>.
     </div>
+    @endif
 
     <div class="footer">
         <ul>

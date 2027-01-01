@@ -397,7 +397,7 @@ class ApisController extends BaseController {
 					'success' => false,
 					'data'    => null,
 					'message' => 'reset-password-failed',
-				]);
+				], 422);
 			}
 		}
 		else {
@@ -511,7 +511,7 @@ class ApisController extends BaseController {
 				'success' => false,
 				'data'    => null,
 				'message' => 'User not found',
-			]);
+			], 404);
 		}
 	}
 
@@ -546,19 +546,19 @@ class ApisController extends BaseController {
 					];
 				}
 				else {
-					return [
+					return new \WP_REST_Response([
 						'success' => false,
 						'data'    => null,
 						'message' => 'Token name "' . $tokenName . '" already exists',
-					];
+					], 409);
 				}
 			}
 			catch (\Throwable $e) {
-				return [
+				return new \WP_REST_Response([
 					'success' => false,
 					'data'    => null,
 					'message' => $e->getMessage(),
-				];
+				], 500);
 			}
 //		}
 

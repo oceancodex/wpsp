@@ -3,8 +3,9 @@
 @endsection
 
 @section('content')
-    <h2 style="color: blue;">Người dùng hiện tại xác thực qua WordPress</h2>
-    <div id="poststuff" class="row gx-3">
+    <div id="poststuff">
+    <p style="color: blue; font-size: 1.3em; font-weight: 600; margin: 1em 0;">Người dùng hiện tại xác thực qua WordPress</p>
+    <div class="row gx-3">
         <div class="col">
             <div class="meta-box-sortables ui-sortable">
                 <div class="postbox">
@@ -98,8 +99,8 @@
         </div>
     </div>
 
-    <h2 style="color: red;">Người dùng hiện tại xác thực qua "wpsp-auth"</h2>
-    <div id="poststuff" class="row gx-3">
+    <p style="color: red; font-size: 1.3em; font-weight: 600; margin: 1em 0;">Người dùng hiện tại xác thực qua "wpsp-auth"</p>
+    <div class="row gx-3">
         <div class="col">
             <div class="meta-box-sortables ui-sortable">
                 <div class="postbox">
@@ -310,6 +311,7 @@
                 </div>
             </div>
         </div>
+    </div>
     </div>
 @endsection
 

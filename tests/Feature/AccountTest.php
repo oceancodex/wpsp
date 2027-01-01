@@ -276,6 +276,26 @@ class AccountTest extends TestCase {
 		$this->assertFalse($other->fresh()->hasVerifiedEmail());
 	}
 
+	/** User của plugin không phải user WordPress: chuyển tới trang quản trị thì họ chỉ thấy form đăng nhập của WordPress. */
+	public function test_the_visitor_sees_that_the_email_is_verified() {
+		$user    = $this->createUser();
+		$request = EmailVerificationRequest::create($this->verifyUrl($user));
+		$request->setUserResolver(fn() => $user);
+
+		// verify() dừng bằng exit: dừng sớm hơn, ngay trước khi view được in ra.
+		View::composer('auth.verify-email', fn($view) => throw new \FakeJsonResponse($view->getData(), 200));
+
+		try {
+			(new \ReflectionClass(AuthPage::class))->newInstanceWithoutConstructor()->verify($request);
+			$this->fail('The page was not shown.');
+		}
+		catch (\FakeJsonResponse $response) {
+			$this->assertTrue($response->json['verified']);
+		}
+
+		$this->assertTrue($user->fresh()->hasVerifiedEmail());
+	}
+
 	/*
 	 * Đổi thông tin.
 	 */
@@ -351,6 +371,12 @@ class AccountTest extends TestCase {
 		}
 	}
 
+	public function test_updating_without_an_account_is_not_found() {
+		[$status, $json] = $this->callApi('usersUpdate', new \WP_REST_Request(), UsersUpdateRequest::create('/'), '', '', '', 999);
+
+		$this->assertSame([404, false], [$status, $json['success']]);
+	}
+
 	/*
 	 * Đặt lại mật khẩu.
 	 */
@@ -375,11 +401,13 @@ class AccountTest extends TestCase {
 			'email'                 => 'tester@example.test',
 			'password'              => $password,
 			'password_confirmation' => $password,
-		]))[1]['success'];
+		]));
 
-		$this->assertFalse($reset('wrong-token', 'new-password-1'));
-		$this->assertTrue($reset($token, 'new-password-1'));
-		$this->assertFalse($reset($token, 'new-password-2'));
+		$failed = [422, ['success' => false, 'data' => null, 'message' => 'reset-password-failed']];
+
+		$this->assertSame($failed, $reset('wrong-token', 'new-password-1'));
+		$this->assertSame(200, $reset($token, 'new-password-1')[0]);
+		$this->assertSame($failed, $reset($token, 'new-password-2'));
 
 		$this->assertTrue(Hash::check('new-password-1', $user->fresh()->password));
 	}
@@ -429,6 +457,29 @@ class AccountTest extends TestCase {
 
 		// Nhận cả email, giống login().
 		$this->assertSame(200, $token(['login' => 'tester@example.test', 'refresh' => 1])[0]);
+	}
+
+	public function test_a_sanctum_token_that_is_not_created_is_an_error() {
+		$generate = fn() => ApisController::instance()->sanctumGenerateAccessToken(new \WP_REST_Request(), '', '', '');
+
+		$this->actingAs(new class extends UsersModel {
+
+			public function createToken(string $name, array $abilities = ['*'], ?\DateTimeInterface $expiresAt = null) {
+				return null;
+			}
+
+		});
+		$this->assertSame([409, false], [$generate()->status, $generate()->data['success']]);
+
+		// UsersModel mẫu chưa bật HasApiTokens nên viết lại createToken() ở đây.
+		$this->actingAs(new class extends UsersModel {
+
+			public function createToken(string $name, array $abilities = ['*'], ?\DateTimeInterface $expiresAt = null) {
+				throw new \RuntimeException('Not saved.');
+			}
+
+		});
+		$this->assertSame([500, 'Not saved.'], [$generate()->status, $generate()->data['message']]);
 	}
 
 }

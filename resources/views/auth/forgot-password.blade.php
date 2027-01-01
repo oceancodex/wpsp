@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="stylesheet" href="{{ wpsp_asset('auth/main.css') }}" />
-    <title>Sign in</title>
+    <title>Forgot password</title>
 </head>
 
 <body>

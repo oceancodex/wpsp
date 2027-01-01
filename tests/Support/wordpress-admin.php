@@ -62,7 +62,9 @@ function absint($value) {
 
 function add_action() {}
 
-function add_filter() {}
+function add_filter($hook = '', $callback = null) {
+	$GLOBALS['fake_wp']['filters'][$hook] = $callback;
+}
 
 function is_admin() {
 	return true;

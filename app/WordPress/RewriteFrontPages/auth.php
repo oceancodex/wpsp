@@ -77,7 +77,9 @@ class auth extends BaseRewriteFrontPage {
 
 	public function verify(EmailVerificationRequest $request) {
 		$request->fulfill();
-		wp_redirect(admin_url()); // Không ghi cứng "/wp-admin": sai khi WordPress nằm trong thư mục con.
+		// Không chuyển tới trang quản trị: user của plugin không phải user WordPress, sẽ bị đưa tới wp-login.php.
+		@http_response_code(200);
+		echo Funcs::view('auth.verify-email', ['verified' => true]);
 		exit;
 	}
 
