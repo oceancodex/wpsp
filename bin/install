@@ -21,6 +21,22 @@ function blue(string $text): string {
  *
  */
 
+/**
+ * Chạy lệnh và in kết quả. Lệnh bị lỗi thì báo lệnh cần chạy lại rồi dừng, không để bộ cài in "Done!".
+ */
+function runCommand(string $command, string $retry): void {
+	passthru($command, $status);
+
+	if ($status !== 0) {
+		fwrite(STDERR, "\n" . red("[ERROR] \"$command\" failed, the installation is not complete.") . "\n");
+		fwrite(STDERR, yellow("Fix the error above, then run in the plugin folder: $retry") . "\n\n");
+		exit(1);
+	}
+}
+
+/*
+ *
+ */
 function getDirContents($dir, &$results = []) {
 	$files = scandir($dir);
 
@@ -549,7 +565,7 @@ echo green('Running "composer update"');
 echo "\n\n";
 
 // Composer update.
-exec('composer update');
+runCommand('composer update', 'composer update, php artisan key:generate --force, php artisan migrate, php artisan route:remap');
 
 if ($needNewAppKey) {
 	echo "\n";
@@ -570,14 +586,14 @@ echo "\n";
 echo green('Running "php artisan migrate --graceful --ansi"');
 echo "\n";
 
-exec('php artisan migrate --graceful --ansi');
+runCommand('php artisan migrate --graceful --ansi', 'php artisan migrate, php artisan route:remap');
 
 echo "\n";
 echo green('Running "php artisan route:remap"');
 echo "\n";
 
 // Remap routes.
-exec('php artisan route:remap');
+runCommand('php artisan route:remap', 'php artisan route:remap');
 
 //echo "\n";
 //echo 'Running "npm install"...';
