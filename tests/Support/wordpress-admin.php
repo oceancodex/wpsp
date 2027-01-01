@@ -96,6 +96,10 @@ function wp_safe_redirect($url) {
 	throw new FakeWpRedirect($url);
 }
 
+function wp_redirect($url) {
+	throw new FakeWpRedirect($url);
+}
+
 function do_action() {}
 
 function status_header() {}
@@ -130,6 +134,10 @@ function get_plugin_data() {
 
 function plugin_basename($file) {
 	return basename(dirname($file)) . '/' . basename($file);
+}
+
+function wp_nonce_field($action) {
+	echo '<input type="hidden" name="_wpnonce" value="' . wp_create_nonce($action) . '"/>';
 }
 
 function wp_create_nonce($action) {

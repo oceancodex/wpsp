@@ -140,15 +140,21 @@
                                 <div class="input-group mt-2 mb-3">
                                     <label for="name">
                                         {{ wpsp_trans('Name', null, true) }}:
-                                        <input type="text" id="name" name="name" class="w-100 mt-1" value="{{ $_POST['name'] ?? 'name_' . time() }}"/>
+                                        <input type="text" id="name" name="name" class="w-100 mt-1" value="{{ old('name', 'name_' . time()) }}"/>
                                     </label>
+									@error('name')
+									<div class="mt-1 text-danger">{{ $message }}</div>
+									@enderror
                                 </div>
 
                                 <div class="input-group mt-2 mb-3">
                                     <label for="email">
                                         {{ wpsp_trans('Email', null, true) }}:
-                                        <input type="text" id="email" name="email" class="w-100 mt-1" value="{{ $_POST['email'] ?? 'email_' . time() . '@example.com' }}"/>
+                                        <input type="text" id="email" name="email" class="w-100 mt-1" value="{{ old('email', 'email_' . time() . '@example.com') }}"/>
                                     </label>
+									@error('email')
+									<div class="mt-1 text-danger">{{ $message }}</div>
+									@enderror
                                 </div>
 
                                 <div class="input-group mt-2">
@@ -156,6 +162,9 @@
                                         {{ wpsp_trans('Password', null, true) }}:
                                         <input type="text" id="password" name="password" class="w-100 mt-1" value="{{ $_POST['password'] ?? '123456' }}"/>
                                     </label>
+									@error('password')
+									<div class="mt-1 text-danger">{{ $message }}</div>
+									@enderror
                                 </div>
 
                             </div>

@@ -47,7 +47,7 @@ class UsersCreateRequest extends FormRequest {
 	public function rules() {
 		return [
 			'name'     => ['bail', 'required', 'string', new ValidUtf8(), 'max:255', 'unique:users,name'], // "bail": sai ký tự thì không truy vấn "unique".
-			'email'    => 'required|string|email|unique:users,email',
+			'email'    => 'required|string|email|max:255|unique:users,email',
 			'password' => ['required', 'string', 'min:8', 'confirmed'],
 		];
 	}

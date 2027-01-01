@@ -2,11 +2,13 @@
 
 namespace WPSP\App\WordPress\AdminPages\wpsp;
 
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use WPSP\App\Http\Middleware\SharedDataCapability;
 use WPSP\App\Widen\Traits\InstancesTrait;
+use WPSP\App\Http\Requests\UsersCreateRequest;
 use WPSP\App\Http\Requests\UsersUpdateRequest;
 use WPSP\App\Models\UsersModel;
 use WPSP\Funcs;
@@ -241,17 +243,44 @@ class wpsp_tab_users extends BaseAdminPage {
 		if ($action == 'create') {
 			$this->verifyAdminAction('wpsp_create_user', 'create_users');
 
-			$name     = $this->request->get('name');
-			$email    = $this->request->get('email');
-			$password = $this->request->get('password');
-			$password = Hash::make($password);
-			$user = UsersModel::query()->create([
-				'name'     => $name,
-				'email'    => $email,
-				'password' => $password,
-			]);
+			// Cùng rule với form đăng ký. Riêng mật khẩu do quản trị viên đặt: không cần nhập lại, không giới hạn độ dài tối thiểu.
+			$formRequest = new UsersCreateRequest();
+			$validator   = validator(
+				$request->all(),
+				['password' => ['required', 'string']] + $formRequest->rules(),
+				$formRequest->messages(),
+				$formRequest->attributes()
+			);
+
+			if ($validator->fails()) {
+				$this->backToCreateForm($request, $validator);
+			}
+
+			$data = $validator->validated();
+
+			try {
+				UsersModel::query()->create([
+					'name'     => $data['name'],
+					'email'    => $data['email'],
+					'password' => Hash::make($data['password']),
+				]);
+			}
+			catch (UniqueConstraintViolationException) {
+				// Form được gửi nhiều lần cùng lúc: các request đều qua bước validate trước khi request đầu tiên lưu xong.
+				$validator->errors()->add('email', $formRequest->messages()['email.unique']);
+				$this->backToCreateForm($request, $validator);
+			}
+
 			wp_redirect(Funcs::route('AdminPages', 'wpsp.users.list', ['saved' => 'true'], true));
 		}
+	}
+
+	/** Quay lại form kèm lỗi, tên và email đã nhập. */
+	private function backToCreateForm(Request $request, $validator): never {
+		$input = array_filter($request->only(['name', 'email']), 'is_string'); // "name[]=x" không in ra form được.
+
+		redirect()->back()->withErrors($validator)->withInput($input)->setContent(null)->send();
+		exit;
 	}
 
 	public function show(Request $request, UsersModel|int|null $user) {

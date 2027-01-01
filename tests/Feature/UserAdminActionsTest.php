@@ -4,8 +4,11 @@ namespace WPSP\Tests\Feature;
 
 use Illuminate\Contracts\Routing\ResponseFactory;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Redirector;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Queue;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\PreserveGlobalState;
@@ -19,7 +22,7 @@ use WPSP\App\WordPress\ListTables\Users;
 use WPSP\Routes\AdminPages;
 use WPSP\Tests\TestCase;
 
-/** Sửa và xóa một người dùng trong danh sách, chạy đúng như trong wp-admin: route → middleware → policy → action. */
+/** Tạo, sửa và xóa một người dùng trong danh sách, chạy đúng như trong wp-admin: route → middleware → policy → action. */
 #[RunTestsInSeparateProcesses]
 #[PreserveGlobalState(false)]
 class UserAdminActionsTest extends TestCase {
@@ -188,6 +191,118 @@ class UserAdminActionsTest extends TestCase {
 		$this->expectExceptionCode(404);
 
 		$this->visit('GET', 999);
+	}
+
+	/*
+	 * Tạo.
+	 */
+
+	/** Gửi form "Add new user". Trả về lỗi của từng trường, [] nếu đã tạo xong và chuyển về danh sách. */
+	private function create(array $data): array {
+		$GLOBALS['fake_wp']['caps'][] = 'create_users';
+
+		// Policy mẫu từ chối mọi lần tạo.
+		Gate::policy(UsersModel::class, (new class extends UsersModelPolicy {
+
+			public function create($user) {
+				return true;
+			}
+
+		})::class);
+
+		// Action gọi exit sau khi quay lại form, nên dừng ngay ở send().
+		$redirector = new class($this->app['url']) extends Redirector {
+
+			protected function createRedirect($path, $status, $headers) {
+				$response = new class($path, $status, $headers) extends RedirectResponse {
+
+					public function send(bool $flush = true): static {
+						throw new \LogicException('back to the form');
+					}
+
+				};
+
+				return $response->setSession($this->session)->setRequest($this->generator->getRequest());
+			}
+
+		};
+		$redirector->setSession($this->app['session.store']);
+		$this->app->instance('redirect', $redirector);
+
+		try {
+			$this->runRoute('create', Request::create('/wp-admin/admin.php?page=wpsp&tab=users&doaction=create', 'POST', $data + [
+				'name'     => 'new user',
+				'email'    => 'new@example.test',
+				'password' => '123456',
+				'_wpnonce' => 'nonce-wpsp_create_user',
+			]));
+			$this->fail('No redirect.');
+		}
+		catch (\FakeWpRedirect $e) {
+			$this->assertSame('http://localhost/wp-admin/admin.php?page=wpsp&tab=users&saved=true', $e->getMessage());
+
+			return [];
+		}
+		catch (\LogicException $e) {
+			$this->assertSame('back to the form', $e->getMessage());
+			$this->assertNull(old('password'));
+
+			return $this->app['session.store']->get('errors')->messages();
+		}
+	}
+
+	public function test_the_create_form_adds_a_user() {
+		$this->assertSame([], $this->create([]));
+
+		$user = UsersModel::query()->where('email', 'new@example.test')->sole();
+		$this->assertSame('new user', $user->name);
+		$this->assertTrue(Hash::check('123456', $user->password));
+	}
+
+	public static function invalidUsers(): array {
+		return [
+			'name taken'          => [['name' => 'someone'], ['name' => ['Tên đã được sử dụng.']]],
+			'email taken'         => [['email' => 'someone@example.test'], ['email' => ['Email đã được sử dụng.']]],
+			'not an email'        => [['email' => 'x'], ['email' => ['Email không hợp lệ.']]],
+			'no email'            => [['email' => ''], ['email' => ['Email là bắt buộc.']]],
+			'name is a list'      => [['name' => ['x']], ['name']],
+			'email is too long'   => [['email' => 'a@' . str_repeat(str_repeat('b', 60) . '.', 5) . 'test'], ['email']],
+			'no password'         => [['password' => ''], ['password']],
+			'password is a list'  => [['password' => ['x']], ['password']],
+		];
+	}
+
+	/** Chỉ ghi tên trường: không kiểm tra nội dung thông báo của Laravel. */
+	#[DataProvider('invalidUsers')]
+	public function test_the_create_form_reports_invalid_data(array $data, array $errors) {
+		$actual = $this->create($data);
+
+		$this->assertSame($errors, array_is_list($errors) ? array_keys($actual) : $actual);
+		$this->assertSame(is_array($data['name'] ?? null) ? null : $data['name'] ?? 'new user', old('name'));
+		$this->assertSame(2, UsersModel::query()->count());
+	}
+
+	public function test_the_create_form_shows_the_errors_and_keeps_the_input() {
+		$this->create(['name' => 'Tên <mới>', 'email' => 'someone@example.test', 'password' => 'secret-for-test']);
+
+		$html = view('admin-pages.wpsp.users', [
+			'menuSlug'        => 'wpsp',
+			'current_request' => Request::create('/wp-admin/admin.php?page=wpsp&tab=users&doaction=create'),
+			'errors'          => $this->app['session.store']->get('errors'),
+		])->renderSections()['content'];
+
+		$this->assertStringContainsString('<div class="mt-1 text-danger">Email đã được sử dụng.</div>', $html);
+		$this->assertSame(1, substr_count($html, 'text-danger'));
+		$this->assertStringContainsString('value="Tên &lt;mới&gt;"', $html);
+		$this->assertStringContainsString('value="someone@example.test"', $html);
+		$this->assertStringNotContainsString('secret-for-test', $html);
+	}
+
+	/** Gửi form hai lần cùng lúc: cả hai qua bước validate, lần sau vướng unique key của database. */
+	public function test_creating_the_same_user_twice_at_the_same_time_reports_the_email_as_taken() {
+		UsersModel::creating(fn() => UsersModel::query()->toBase()->insert(['name' => 'first', 'email' => 'new@example.test', 'password' => 'x']));
+
+		$this->assertSame(['email' => ['Email đã được sử dụng.']], $this->create([]));
 	}
 
 	/*
