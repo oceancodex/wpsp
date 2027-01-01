@@ -89,8 +89,9 @@ class auth extends BaseRewriteFrontPage {
 	public function resetPassword(Request $request, $token = null) {
 		$token = $request->route('token');
 		$token = Str::before($token, '?email=');
+		$email = $request->get('email');
 		echo Funcs::view('auth.reset-password', [
-			'email' => $request->get('email') ?? '',
+			'email' => is_string($email) ? $email : '', // "?email[]=..." là mảng, view không in được.
 			'token' => $token ?? '',
 		]);
 		exit;

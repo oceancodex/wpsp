@@ -5,6 +5,7 @@ namespace WPSP\App\Http\Controllers;
 use Carbon\Carbon;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Auth\Notifications\ResetPassword;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
@@ -158,7 +159,15 @@ class ApisController extends BaseController {
 		$data['password'] = Hash::make($request->password);
 
 		// Create user
-		$user = UsersModel::create($data);
+		try {
+			$user = UsersModel::create($data);
+		}
+		catch (UniqueConstraintViolationException) {
+			// Form được gửi nhiều lần cùng lúc: các request đều qua bước validate trước khi request đầu tiên lưu xong.
+			$validator = Validator::make([], []);
+			$validator->errors()->add('email', $request->messages()['email.unique']);
+			$request->failedValidation($validator);
+		}
 
 		// Fire Registered event — useful if bạn dùng email verification / listeners
 		Event::dispatch(new UsersRegisteredEvent($user));
@@ -202,7 +211,8 @@ class ApisController extends BaseController {
 
 			// Đăng nhập sai: quay lại trang có form. Đăng nhập đúng: "redirect_to", hoặc trang có form nếu đó không phải trang đăng nhập.
 			$formUrl  = $this->formUrl('auth.login');
-			$redirect = $wpRestRequest->get_param('redirect_to') ?: ($this->isLoginPage($formUrl) ? home_url('/') : $formUrl);
+			$redirect = $wpRestRequest->get_param('redirect_to');
+			$redirect = (is_string($redirect) ? $redirect : '') ?: ($this->isLoginPage($formUrl) ? home_url('/') : $formUrl);
 			$redirect = wp_validate_redirect(esc_url_raw($redirect), home_url('/')); // Chỉ chuyển tới địa chỉ thuộc website này.
 
 			// Check missing parameters.

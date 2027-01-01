@@ -47,3 +47,33 @@ function current_user_can($capability) {
 function sanitize_text_field($text) {
 	return trim(strip_tags((string)$text));
 }
+
+/** Nonce đúng trong test là "nonce:{action}". */
+function wp_verify_nonce($nonce, $action) {
+	return $nonce === 'nonce:' . $action ? 1 : false;
+}
+
+function wp_get_referer() {
+	return false;
+}
+
+function remove_query_arg($key, $url) {
+	return preg_replace('/([?&])' . preg_quote($key, '/') . '=[^&]*&?/', '$1', $url);
+}
+
+function wp_parse_url($url, $component = -1) {
+	return parse_url($url, $component);
+}
+
+function untrailingslashit($value) {
+	return rtrim($value, '/\\');
+}
+
+/** esc_url_raw() thật cũng báo TypeError khi nhận mảng. */
+function esc_url_raw(string $url) {
+	return $url;
+}
+
+function wp_validate_redirect($location, $fallback = '') {
+	return $location;
+}

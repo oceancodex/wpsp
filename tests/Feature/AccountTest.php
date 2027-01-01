@@ -12,15 +12,19 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\View;
 use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
+use WPSP\App\Events\UsersRegisteredEvent;
 use WPSP\App\Events\UsersUpdatedEvent;
 use WPSP\App\Http\Controllers\ApisController;
+use WPSP\App\Http\Requests\UsersCreateRequest;
 use WPSP\App\Http\Requests\UsersUpdateRequest;
 use WPSP\App\Models\UsersModel;
 use WPSP\App\Notifications\UsersPasswordResetLinkNotification;
 use WPSP\App\Notifications\UsersVerifyEmailNotification;
 use WPSP\App\Widen\Routes\RouteMap;
+use WPSP\App\WordPress\RewriteFrontPages\auth as AuthPage;
 use WPSP\Routes\RewriteFrontPages;
 use WPSP\Tests\TestCase;
 
@@ -89,6 +93,91 @@ class AccountTest extends TestCase {
 		$request->validateResolved();
 
 		return $this->callApi('usersUpdate', new \WP_REST_Request($data), $request, '', '', '', $user->id);
+	}
+
+	/** Kiểm tra dữ liệu rồi gọi register(), trả về [mã HTTP, JSON]. */
+	private function registerUser(array $data): array {
+		$request = UsersCreateRequest::create('/auth/register', 'POST', $data + [
+			'name'                  => 'tester',
+			'email'                 => 'tester@example.test',
+			'password'              => 'secret-for-test',
+			'password_confirmation' => 'secret-for-test',
+		]);
+		$request->setContainer($this->app);
+
+		try {
+			$request->validateResolved();
+		}
+		catch (\FakeJsonResponse $response) {
+			return [$response->status, $response->json];
+		}
+
+		return $this->callApi('register', new \WP_REST_Request(), $request, '', '', '');
+	}
+
+	/*
+	 * Đăng ký, đăng nhập.
+	 */
+
+	public function test_a_visitor_can_register() {
+		Event::fake();
+
+		[$status, $json] = $this->registerUser(['name' => 'Nguyễn Văn A 日本 😀']);
+
+		$this->assertSame([200, 'Nguyễn Văn A 日本 😀'], [$status, $json['data']['user']['name']]);
+		$this->assertAuthenticated();
+	}
+
+	/** Hai lần gửi form cùng lúc: cả hai qua bước validate, lần sau vướng unique key của database. */
+	public function test_registering_twice_at_the_same_time_reports_the_email_as_taken() {
+		Event::fake([UsersRegisteredEvent::class]);
+		UsersModel::creating(fn() => UsersModel::query()->toBase()->insert(['name' => 'first', 'email' => 'tester@example.test', 'password' => 'x']));
+
+		[$status, $json] = $this->registerUser([]);
+
+		$this->assertSame(422, $status);
+		$this->assertSame(['email' => ['Email đã được sử dụng.']], $json['errors']);
+		$this->assertSame(['first'], UsersModel::query()->pluck('name')->all());
+		$this->assertGuest();
+	}
+
+	public function test_a_name_with_invalid_utf8_is_rejected() {
+		Event::fake();
+
+		[$status, $json] = $this->registerUser(['name' => "a\xff\xfe"]);
+		$this->assertSame([422, ['name' => ['Name chứa ký tự không hợp lệ.']]], [$status, $json['errors']]);
+
+		$user = $this->createUser();
+		$this->actingAs($user);
+
+		try {
+			$this->updateUser($user, ['name' => "a\xff\xfe", 'email' => 'tester@example.test']);
+			$this->fail('The name was not rejected.');
+		}
+		catch (\FakeJsonResponse $response) {
+			$this->assertSame([422, ['name' => ['Tên chứa ký tự không hợp lệ.']]], [$response->status, $response->json['errors']]);
+		}
+
+		$this->assertSame(['tester'], UsersModel::query()->pluck('name')->all());
+	}
+
+	/** Ai cũng gửi được "redirect_to[]=x", không cần tài khoản. */
+	public function test_login_ignores_a_redirect_that_is_not_a_string() {
+		$this->createUser();
+
+		$login = fn(mixed $redirect, string $password) => $this->callApi('login', new \WP_REST_Request([
+			'_wpnonce'    => 'nonce:wp_rest',
+			'login'       => 'tester',
+			'password'    => $password,
+			'redirect_to' => $redirect,
+		]), '', '', '')[0];
+
+		foreach ([['x'], ['a' => ['b' => 'c']], '', null, 'http://localhost/page'] as $redirect) {
+			$this->assertSame(422, $login($redirect, 'wrong'));
+		}
+
+		$this->assertSame(200, $login(['x'], 'secret-for-test'));
+		$this->assertAuthenticated();
 	}
 
 	/*
@@ -233,6 +322,31 @@ class AccountTest extends TestCase {
 		$this->assertFalse($reset($token, 'new-password-2'));
 
 		$this->assertTrue(Hash::check('new-password-1', $user->fresh()->password));
+	}
+
+	/** Link trong email có "?email=...", người khác có thể sửa thành "?email[]=...". */
+	public function test_the_reset_page_only_accepts_an_email_that_is_a_string() {
+		// resetPassword() dừng bằng exit: dừng sớm hơn, ngay trước khi view được in ra.
+		View::composer('*', fn($view) => throw new \FakeJsonResponse($view->getData(), 200));
+
+		$email = function(string $query) {
+			$request = Request::create('/auth/reset-password/abc?' . $query);
+			$request->setRouteResolver(fn() => (new \Illuminate\Routing\Route('GET', '/auth/reset-password/{token}', fn() => null))->bind($request));
+
+			try {
+				(new \ReflectionClass(AuthPage::class))->newInstanceWithoutConstructor()->resetPassword($request);
+			}
+			catch (\FakeJsonResponse $response) {
+				$this->assertSame('abc', $response->json['token']);
+
+				return $response->json['email'];
+			}
+		};
+
+		$this->assertSame('tester@example.test', $email('email=tester@example.test'));
+		$this->assertSame('', $email('email[]=x'));
+		$this->assertSame('', $email('email[a][b]=x'));
+		$this->assertSame('', $email(''));
 	}
 
 	/*

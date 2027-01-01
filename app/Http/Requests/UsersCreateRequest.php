@@ -6,6 +6,7 @@ use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\ValidationException;
 use WPSP\App\Exceptions\InvalidDataException;
+use WPSP\App\Rules\ValidUtf8;
 use WPSP\Funcs;
 
 class UsersCreateRequest extends FormRequest {
@@ -45,7 +46,7 @@ class UsersCreateRequest extends FormRequest {
 	 */
 	public function rules() {
 		return [
-			'name'     => 'required|string|max:255',
+			'name'     => ['required', 'string', new ValidUtf8(), 'max:255'],
 			'email'    => 'required|string|email|unique:users,email',
 			'password' => ['required', 'string', 'min:8', 'confirmed'],
 		];

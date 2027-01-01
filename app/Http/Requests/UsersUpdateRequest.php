@@ -7,6 +7,7 @@ use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use WPSP\App\Exceptions\InvalidDataException;
+use WPSP\App\Rules\ValidUtf8;
 use WPSP\Funcs;
 
 class UsersUpdateRequest extends FormRequest {
@@ -55,8 +56,10 @@ class UsersUpdateRequest extends FormRequest {
 	public function rules() {
 		return [
 			'name' => [
+				'bail', // Sai ký tự thì không truy vấn "unique".
 				'required',
 				'string',
+				new ValidUtf8(),
 				'max:255',
 				Rule::unique('users', 'name')->ignore($this->input_user_id ?: $this->route('id') ?: $this->user()->id)
 			],
