@@ -46,7 +46,7 @@ class UsersCreateRequest extends FormRequest {
 	 */
 	public function rules() {
 		return [
-			'name'     => ['required', 'string', new ValidUtf8(), 'max:255'],
+			'name'     => ['bail', 'required', 'string', new ValidUtf8(), 'max:255', 'unique:users,name'], // "bail": sai ký tự thì không truy vấn "unique".
 			'email'    => 'required|string|email|unique:users,email',
 			'password' => ['required', 'string', 'min:8', 'confirmed'],
 		];
@@ -61,6 +61,7 @@ class UsersCreateRequest extends FormRequest {
 			'email.required' => 'Email là bắt buộc.',
 			'email.email'    => 'Email không hợp lệ.',
 			'email.unique'   => 'Email đã được sử dụng.',
+			'name.unique'    => 'Tên đã được sử dụng.',
 		];
 	}
 

@@ -88,13 +88,15 @@ class ApisController extends BaseController {
 		$password = $wpRestRequest->get_param('password');
 		$refresh  = $wpRestRequest->get_param('refresh');
 
-		if (!$login || !$password) {
+		// Khách có thể gửi "password[]=x".
+		if (!$login || !$password || !is_string($password)) {
 			wp_send_json(['success' => false, 'message' => 'Missing credentials'], 422);
 		}
 
 		// validate() thay vì attempt(): chỉ kiểm tra thông tin đăng nhập, không tạo session đăng nhập cho request API.
 		$guard = Funcs::auth()->guard();
-		if (!$guard->validate(['name' => $login, 'password' => $password])) {
+		$field = filter_var($login, FILTER_VALIDATE_EMAIL) ? 'email' : 'name';
+		if (!$guard->validate([$field => $login, 'password' => $password])) {
 			wp_send_json(['success' => false, 'message' => 'Invalid credentials'], 422);
 		}
 
@@ -215,8 +217,8 @@ class ApisController extends BaseController {
 			$redirect = (is_string($redirect) ? $redirect : '') ?: ($this->isLoginPage($formUrl) ? home_url('/') : $formUrl);
 			$redirect = wp_validate_redirect(esc_url_raw($redirect), home_url('/')); // Chỉ chuyển tới địa chỉ thuộc website này.
 
-			// Check missing parameters.
-			if (!$login || !$password) {
+			// Check missing parameters. Khách có thể gửi "password[]=x".
+			if (!$login || !$password || !is_string($password)) {
 				if (Funcs::wantsJson()) {
 					wp_send_json(['success' => false, 'message' => 'Missing credentials'], 422);
 				}
@@ -364,9 +366,9 @@ class ApisController extends BaseController {
 		header('Content-Type: text/html; charset=utf-8');
 
 		$request->validate([
-			'token'    => 'required',
+			'token'    => 'required|string',
 			'email'    => 'required|email',
-			'password' => 'required|min:8|confirmed',
+			'password' => 'required|string|min:8|confirmed',
 		]);
 
 		$status = Password::reset(
@@ -484,7 +486,15 @@ class ApisController extends BaseController {
 				$user->email_verified_at = null;
 			}
 
-			$user->save();
+			try {
+				$user->save();
+			}
+			catch (UniqueConstraintViolationException) {
+				// Nhiều người đổi sang cùng một email cùng lúc: các request đều qua bước validate trước khi request đầu tiên lưu xong.
+				$validator = Validator::make([], []);
+				$validator->errors()->add('email', $request->messages()['email.unique']);
+				$request->failedValidation($validator);
+			}
 
 			$user = Funcs::auth()->user() ?? null;
 

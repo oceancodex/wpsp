@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\View;
+use Illuminate\Validation\ValidationException;
 use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use WPSP\App\Events\UsersRegisteredEvent;
@@ -141,6 +142,18 @@ class AccountTest extends TestCase {
 		$this->assertGuest();
 	}
 
+	/** Đăng nhập bằng tên cần mỗi tên chỉ thuộc về một người. */
+	public function test_a_visitor_cannot_register_a_name_that_is_taken() {
+		Event::fake();
+		$this->createUser();
+
+		[$status, $json] = $this->registerUser(['email' => 'other@example.test']);
+
+		$this->assertSame([422, ['name' => ['Tên đã được sử dụng.']]], [$status, $json['errors']]);
+		$this->assertSame(1, UsersModel::query()->count());
+		$this->assertGuest();
+	}
+
 	public function test_a_name_with_invalid_utf8_is_rejected() {
 		Event::fake();
 
@@ -159,6 +172,40 @@ class AccountTest extends TestCase {
 		}
 
 		$this->assertSame(['tester'], UsersModel::query()->pluck('name')->all());
+	}
+
+	/** Ai cũng gửi được "password[]=x", không cần tài khoản. */
+	public function test_a_password_that_is_not_a_string_is_rejected() {
+		$user  = $this->createUser();
+		$token = Password::createToken($user);
+
+		foreach ([['secret-for-test'], ['a' => ['b' => 'c']]] as $password) {
+			$request = new \WP_REST_Request(['_wpnonce' => 'nonce:wp_rest', 'login' => 'tester', 'password' => $password]);
+
+			$this->assertSame(422, $this->callApi('login', $request, '', '', '')[0]);
+			$this->assertSame(422, $this->callApi('getApiToken', $request, '', '', '')[0]);
+		}
+
+		$reset = function(array $data) use ($token) {
+			try {
+				$this->callApi('resetPassword', Request::create('/', 'POST', $data + [
+					'token'                 => $token,
+					'email'                 => 'tester@example.test',
+					'password'              => 'new-password-1',
+					'password_confirmation' => 'new-password-1',
+				]));
+			}
+			catch (ValidationException $e) {
+				return array_keys($e->errors());
+			}
+		};
+
+		$list = array_fill(0, 8, 'x'); // Đủ 8 phần tử để qua rule "min:8".
+		$this->assertSame(['token'], $reset(['token' => ['x']]));
+		$this->assertSame(['password'], $reset(['password' => $list, 'password_confirmation' => $list]));
+
+		$this->assertGuest();
+		$this->assertTrue(Hash::check('secret-for-test', $user->fresh()->password));
 	}
 
 	/** Ai cũng gửi được "redirect_to[]=x", không cần tài khoản. */
@@ -277,6 +324,19 @@ class AccountTest extends TestCase {
 		$this->assertFalse($user->fresh()->hasVerifiedEmail());
 	}
 
+	/** Hai người đổi sang cùng một email cùng lúc: cả hai qua bước validate, người sau vướng unique key của database. */
+	public function test_taking_the_same_email_at_the_same_time_reports_it_as_taken() {
+		$user = $this->createUser(['email_verified_at' => now()]);
+		$this->actingAs($user);
+		UsersModel::updating(fn() => UsersModel::query()->toBase()->insert(['name' => 'first', 'email' => 'new@example.test', 'password' => 'x']));
+
+		[$status, $json] = $this->updateUser($user, ['name' => 'tester', 'email' => 'new@example.test']);
+
+		$this->assertSame([422, ['email' => ['Email đã được sử dụng.']]], [$status, $json['errors']]);
+		$this->assertSame('tester@example.test', $user->fresh()->email);
+		$this->assertTrue($user->fresh()->hasVerifiedEmail());
+	}
+
 	public function test_a_user_cannot_update_another_user() {
 		$user  = $this->createUser();
 		$other = $this->createUser(['name' => 'other', 'email' => 'other@example.test']);
@@ -366,6 +426,9 @@ class AccountTest extends TestCase {
 
 		$this->assertSame(409, $token([])[0]);
 		$this->assertNotSame($json['data']['api_token'], $token(['refresh' => 1])[1]['data']['api_token']);
+
+		// Nhận cả email, giống login().
+		$this->assertSame(200, $token(['login' => 'tester@example.test', 'refresh' => 1])[0]);
 	}
 
 }

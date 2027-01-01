@@ -215,6 +215,7 @@ return [
 		// --- Giao diện ---
 		'livewire*',                                    // Livewire 3 (livewire/...) và 4 (livewire-<mã>/...)
 		'flux/*',                                       // Flux UI
+		'rappasoft/*',                                  // Livewire Tables: tệp CSS, JS
 		'filament/*',                                   // Filament: tải tệp export, import
 		'filemanager*'           => 'upload_files',     // UniSharp Laravel Filemanager
 
