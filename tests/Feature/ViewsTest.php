@@ -38,11 +38,28 @@ class ViewsTest extends TestCase {
 
 	/** Một id chỉ được có một lần trong trang. Trang Settings đã có "poststuff", popup nằm bên trong nó. */
 	public function test_poststuff_is_not_repeated(): void {
-		$count = fn(string $file) => substr_count(file_get_contents(self::VIEWS . $file), 'id="poststuff"');
+		foreach ([
+			'admin-pages/wpsp/dashboard'           => 1,
+			'components/admin-pages/common/popup' => 0,
+			'admin-pages/wpsp/settings/inputs'     => 0,
+		] as $view => $times) {
+			$files = glob(self::VIEWS . $view . '{.blade,}.php', GLOB_BRACE);
+			$this->assertNotEmpty($files, $view);
 
-		$this->assertSame(1, $count('admin-pages/wpsp/dashboard.blade.php'));
-		$this->assertSame(0, $count('components/admin-pages/common/popup.blade.php'));
-		$this->assertSame(0, $count('admin-pages/wpsp/settings/inputs.php'));
+			foreach ($files as $file) {
+				$this->assertSame($times, substr_count(file_get_contents($file), 'id="poststuff"'), $file);
+			}
+		}
+	}
+
+	/** Bấm vào chữ "Remember me" cũng phải chọn được ô. */
+	public function test_remember_me_has_a_label(): void {
+		$files = glob(self::VIEWS . 'auth/login{,-original}{.blade,}.php', GLOB_BRACE);
+		$this->assertNotEmpty($files);
+
+		foreach ($files as $file) {
+			$this->assertMatchesRegularExpression('~<label for="remember"[^>]*>Remember me</label>~', file_get_contents($file), $file);
+		}
 	}
 
 }

@@ -47,7 +47,8 @@ function getWPConfig($file = null): array {
 		return [];
 	}
 
-	$result = [];
+	$result  = [];
+	$dynamic = false;
 
 	$tokens = token_get_all(file_get_contents($file));
 	$count  = count($tokens);
@@ -93,11 +94,13 @@ function getWPConfig($file = null): array {
 				$j++;
 			}
 
-			if (!is_array($tokens[$j]) || $tokens[$j][0] !== T_CONSTANT_ENCAPSED_STRING) {
+			$value = getWPConfigString($tokens, $j);
+
+			if ($value === null || isset($result[$key])) {
+				$dynamic = $dynamic || str_starts_with($key, 'DB_');
 				continue;
 			}
 
-			$value        = trim($tokens[$j][1], "\"'");
 			$result[$key] = $value;
 		}
 
@@ -124,20 +127,50 @@ function getWPConfig($file = null): array {
 				$j++;
 			}
 
-			if (!is_array($tokens[$j]) || $tokens[$j][0] !== T_CONSTANT_ENCAPSED_STRING) {
+			$value = getWPConfigString($tokens, $j);
+
+			if ($value === null || isset($result['table_prefix'])) {
+				$dynamic = true;
 				continue;
 			}
 
-			$result['table_prefix'] = trim($tokens[$j][1], "\"'");
+			$result['table_prefix'] = $value;
 		}
 	}
 
-	// Giá trị không được ghi thẳng trong tệp: phải chạy tệp mới biết.
-	if (!isset($result['DB_NAME'], $result['DB_USER'], $result['DB_PASSWORD'], $result['DB_HOST'])) {
+	// Giá trị không được ghi thẳng trong tệp, hoặc được khai báo nhiều lần (if/else): phải chạy tệp mới biết.
+	if ($dynamic || !isset($result['DB_NAME'], $result['DB_USER'], $result['DB_PASSWORD'], $result['DB_HOST'], $result['table_prefix'])) {
 		$result = runWPConfig($file) + $result;
 	}
 
 	return $result;
+}
+
+/**
+ * Giá trị của chuỗi ở vị trí $index, hoặc null nếu phải chạy PHP mới biết: biến, hàm, chuỗi nối, ký tự đặc biệt trong "...".
+ */
+function getWPConfigString(array $tokens, int $index): ?string {
+	$token = $tokens[$index] ?? null;
+	if (!is_array($token) || $token[0] !== T_CONSTANT_ENCAPSED_STRING) {
+		return null;
+	}
+
+	do {
+		$next = $tokens[++$index] ?? null;
+	}
+	while (is_array($next) && in_array($next[0], [T_WHITESPACE, T_COMMENT, T_DOC_COMMENT], true));
+
+	if (!in_array($next, [')', ',', ';'], true)) {
+		return null;
+	}
+
+	$value = substr($token[1], 1, -1);
+
+	return match (true) {
+		$token[1][0] === "'"                                => preg_replace("/\\\\(['\\\\])/", '$1', $value),
+		$token[1][0] === '"' && !str_contains($value, '\\') => $value,
+		default                                             => null,
+	};
 }
 
 /**

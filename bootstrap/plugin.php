@@ -33,6 +33,7 @@ use WPSP\Routes\UserColumns;
 use WPSP\Routes\UserMetaBoxes;
 use WPSP\Routes\Widgets;
 use WPSP\Routes\WPRoles;
+use WPSPCORE\App\Exceptions\BootstrapCacheException;
 
 require_once __DIR__ . '/../vendor/autoload.php';
 
@@ -43,7 +44,25 @@ define('WPSP_PLUGIN_START', microtime(true));
  * Start application.
  */
 //add_action('init', function() {
-	$wpsp = WPSP::start();
+	try {
+		$wpsp = WPSP::start();
+	}
+	catch (BootstrapCacheException $e) {
+		// Chỉ plugin này ngừng chạy: website và trang quản trị vẫn phải mở được để sửa quyền thư mục hoặc tắt plugin.
+		error_log($e->getMessage());
+
+		add_action('all_admin_notices', function() use ($e) {
+			if (current_user_can('activate_plugins')) {
+				printf(
+					'<div class="notice notice-error"><p><strong>%s</strong> is not running. %s</p></div>',
+					esc_html(basename(dirname(__DIR__))),
+					esc_html($e->getMessage())
+				);
+			}
+		});
+
+		return;
+	}
 //}, 10);
 
 /**
