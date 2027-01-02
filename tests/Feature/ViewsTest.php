@@ -52,6 +52,33 @@ class ViewsTest extends TestCase {
 		}
 	}
 
+	/** WordPress thêm "\" trước dấu nháy trong $_POST, in thẳng ra thì ô nhập hiện O\'Brien. */
+	public function test_form_values_are_printed_without_slashes(): void {
+		$files = glob(self::VIEWS . 'admin-pages/*/*.php');
+		$this->assertNotEmpty($files);
+
+		foreach ($files as $file) {
+			$code = file_get_contents($file);
+			$this->assertDoesNotMatchRegularExpression('~\{\{\s*\$_(POST|GET|REQUEST)~', $code, $file);
+
+			if (!str_ends_with($file, '.blade.php')) {
+				$this->assertStringNotContainsString('{{', $code, "$file is not a Blade view.");
+			}
+		}
+	}
+
+	/** update() của hai trang này từ chối form không có nonce. */
+	public function test_role_and_permission_forms_have_a_nonce(): void {
+		foreach (['roles' => 'create_role', 'permissions' => 'create_permission'] as $view => $action) {
+			$files = glob(self::VIEWS . "admin-pages/*/$view{.blade,}.php", GLOB_BRACE);
+			$this->assertNotEmpty($files);
+
+			foreach ($files as $file) {
+				$this->assertMatchesRegularExpression("~wp_nonce_field\('\w+_$action'\)~", file_get_contents($file), $file);
+			}
+		}
+	}
+
 	/** Bấm vào chữ "Remember me" cũng phải chọn được ô. */
 	public function test_remember_me_has_a_label(): void {
 		$files = glob(self::VIEWS . 'auth/login{,-original}{.blade,}.php', GLOB_BRACE);

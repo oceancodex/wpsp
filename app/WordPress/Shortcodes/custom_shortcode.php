@@ -27,9 +27,10 @@ class custom_shortcode extends BaseShortcode {
 	 */
 
 	public function index($atts, $content, $tag, Request $request, Menu1 $menu1) {
-		echo '<pre style="background:white;z-index:9999;position:relative">'; echo esc_html(print_r($this->request->route('endpoint') ?? null, true)); echo '</pre>';
-//		return Menu1::render() . Menu2::render();
-		return $menu1->render();
+		// Shortcode nên return nội dung. Phần echo cũng được giữ đúng chỗ, nhưng luôn đứng trước phần return.
+		$html = '<pre style="background:white;z-index:9999;position:relative">' . esc_html(print_r($this->request->route('endpoint') ?? null, true)) . '</pre>';
+//		return $html . Menu1::render() . Menu2::render();
+		return $html . $menu1->render();
 //		return Funcs::view('shortcodes.custom_shortcode', compact('content'))->render();
 	}
 

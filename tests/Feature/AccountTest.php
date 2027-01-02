@@ -6,6 +6,7 @@ use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Auth\EmailVerificationRequest;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
+use Illuminate\Routing\RouteCollection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Hash;
@@ -52,6 +53,8 @@ class AccountTest extends TestCase {
 		$middlewares = RouteMap::instance()->getRoute('RewriteFrontPages', 'verification.verify')['route_data']->middlewares;
 		$middlewares = array_filter(array_merge(...$middlewares), fn($key) => $key !== 'relation', ARRAY_FILTER_USE_KEY);
 
+		// Bỏ route của các package (vd: Fortify cũng khai báo đường dẫn này).
+		Route::setRoutes(new RouteCollection());
 		Route::get('/email/verify/{id}/{hash}', function(EmailVerificationRequest $request) {
 			$request->fulfill();
 

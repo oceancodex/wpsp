@@ -7,11 +7,13 @@ use Illuminate\Http\Request;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
+use Spatie\Permission\Models\Permission;
 use WPSP\App\Http\Controllers\AjaxsController;
 use WPSP\App\Http\Middleware\SharedDataCapability;
 use WPSP\App\Models\UsersModel;
 use WPSP\App\Widen\Routes\RouteMap;
 use WPSP\App\WordPress\AdminPages\wpsp\wpsp;
+use WPSP\App\WordPress\AdminPages\wpsp\wpsp_tab_permissions;
 use WPSP\App\WordPress\AdminPages\wpsp\wpsp_tab_users;
 use WPSP\App\WordPress\ListTables;
 use WPSP\Routes\AdminPages;
@@ -199,6 +201,31 @@ class AdminPermissionTest extends TestCase {
 
 		$this->assertSame($allowed ? 'after' : 'before', $user->fresh()->name);
 		$this->assertTrue($user->fresh()->hasVerifiedEmail());
+	}
+
+	/** Form "Add new" ở tab Permissions. */
+	#[DataProvider('people')]
+	public function test_creating_a_permission_checks_the_permission(array $caps, bool $multisite, bool $allowed) {
+		$this->actAs($caps, $multisite);
+		(new AdminPages())->admin_pages();
+		$this->assertSame('post', strtolower(RouteMap::instance()->getMap()['AdminPages']['wpsp.permissions.update']['route_data']->method));
+
+		$create = function(array $nonce) {
+			$request = $this->request(['name' => 'edit articles', 'guard_name' => 'web'] + $nonce);
+
+			try {
+				$this->make(wpsp_tab_permissions::class, $request)->update($request);
+				return true;
+			}
+			catch (\FakeWpDie $e) {
+				$this->assertSame(403, $e->getCode());
+				return false;
+			}
+		};
+
+		$this->assertFalse($create([]), 'The nonce is missing.');
+		$this->assertSame($allowed, $create(['_wpnonce' => 'nonce-wpsp_create_permission']));
+		$this->assertSame($allowed ? 1 : 0, Permission::query()->where('name', 'edit articles')->count());
 	}
 
 	public function test_bulk_edit_of_the_email_requires_a_new_verification() {

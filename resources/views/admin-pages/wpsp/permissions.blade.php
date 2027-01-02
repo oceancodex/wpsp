@@ -11,6 +11,7 @@
     @if ($current_request->get('doaction') == 'create')
         <form method="POST">
             <input name="action" value="create_permission" type="hidden"/>
+            @php wp_nonce_field('wpsp_create_permission'); @endphp
             <div id="poststuff" class="row gx-3">
                 <div class="col">
                     <div class="meta-box-sortables ui-sortable">
@@ -30,14 +31,14 @@
                                 <div class="input-group mt-2">
                                     <label for="name">
                                         {{ wpsp_trans('Name', null, true) }}:
-                                        <input type="text" id="name" name="name" class="w-100 mt-1" value="{{ $_POST['name'] ?? '' }}"/>
+                                        <input type="text" id="name" name="name" class="w-100 mt-1" value="{{ wp_unslash($_POST['name'] ?? '') }}"/>
                                     </label>
                                 </div>
 
                                 <div class="input-group mt-2">
                                     <label for="guard_name">
                                         {{ wpsp_trans('Guard name', null, true) }}:
-                                        <input type="text" id="guard_name" name="guard_name" class="w-100 mt-1" value="{{ $_POST['guard_name'] ?? '' }}"/>
+                                        <input type="text" id="guard_name" name="guard_name" class="w-100 mt-1" value="{{ wp_unslash($_POST['guard_name'] ?? '') }}"/>
                                     </label>
                                 </div>
 
@@ -51,8 +52,8 @@
         </form>
     @else
         <form method="GET">
-            <input type="hidden" name="page" value="{{ $_REQUEST['page'] ?? '' }}"/>
-            <input type="hidden" name="tab" value="{{ $_REQUEST['tab'] ?? '' }}"/>
+            <input type="hidden" name="page" value="{{ wp_unslash($_REQUEST['page'] ?? '') }}"/>
+            <input type="hidden" name="tab" value="{{ wp_unslash($_REQUEST['tab'] ?? '') }}"/>
             @php
                 $table?->prepare_items();
                 $table?->views();

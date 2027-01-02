@@ -23,7 +23,7 @@ class Menu1 extends BaseNavigationMenu {
 //	public $after                = '';
 //	public $link_before          = '';
 //	public $link_after           = '';
-//	public $echo                 = true;
+	public $echo                 = false;         // Trả về chuỗi để dùng trong shortcode. true = tự in ra.
 //	public $depth                = 0;
 //	public $walker               = null;
 //	public $theme_location       = '';

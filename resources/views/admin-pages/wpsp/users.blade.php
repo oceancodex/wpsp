@@ -160,7 +160,7 @@
                                 <div class="input-group mt-2">
                                     <label for="password">
                                         {{ wpsp_trans('Password', null, true) }}:
-                                        <input type="text" id="password" name="password" class="w-100 mt-1" value="{{ $_POST['password'] ?? '123456' }}"/>
+                                        <input type="text" id="password" name="password" class="w-100 mt-1" value="{{ wp_unslash($_POST['password'] ?? '123456') }}"/>
                                     </label>
 									@error('password')
 									<div class="mt-1 text-danger">{{ $message }}</div>
@@ -230,8 +230,8 @@
         </form>
     @else
         <form method="GET">
-            <input type="hidden" name="page" value="{{ $_REQUEST['page'] ?? '' }}"/>
-            <input type="hidden" name="tab" value="{{ $_REQUEST['tab'] ?? '' }}"/>
+            <input type="hidden" name="page" value="{{ wp_unslash($_REQUEST['page'] ?? '') }}"/>
+            <input type="hidden" name="tab" value="{{ wp_unslash($_REQUEST['tab'] ?? '') }}"/>
             @php
                 $table?->prepare_items();
                 $table?->views();

@@ -31,14 +31,14 @@
                                 <div class="input-group mt-2 mb-3">
                                     <label for="key">
                                         {{ wpsp_trans('Key', null, true) }}:
-                                        <input type="text" id="key" name="key" class="w-100 mt-1" value="{{ $_POST['key'] ?? '' }}"/>
+                                        <input type="text" id="key" name="key" class="w-100 mt-1" value="{{ wp_unslash($_POST['key'] ?? '') }}"/>
                                     </label>
                                 </div>
 
                                 <div class="input-group mt-2">
                                     <label for="value">
                                         {{ wpsp_trans('Value', null, true) }}:
-                                        <input type="text" id="value" name="value" class="w-100 mt-1" value="{{ $_POST['value'] ?? '' }}"/>
+                                        <input type="text" id="value" name="value" class="w-100 mt-1" value="{{ wp_unslash($_POST['value'] ?? '') }}"/>
                                     </label>
                                 </div>
 
@@ -52,8 +52,8 @@
         </form>
     @else
         <form method="GET">
-            <input type="hidden" name="page" value="{{ $_REQUEST['page'] ?? '' }}"/>
-            <input type="hidden" name="tab" value="{{ $_REQUEST['tab'] ?? '' }}"/>
+            <input type="hidden" name="page" value="{{ wp_unslash($_REQUEST['page'] ?? '') }}"/>
+            <input type="hidden" name="tab" value="{{ wp_unslash($_REQUEST['tab'] ?? '') }}"/>
             @php
                 $table?->prepare_items();
                 $table?->views();

@@ -79,7 +79,7 @@ class AdminPages {
 			});
 			Route::name('permissions.')->middleware(SharedDataCapability::class)->group(function() {
 				Route::get('wpsp&tab=permissions', [wpsp_tab_permissions::class, 'index'])->name('index');
-//				Route::post('wpsp&tab=permissions', [wpsp_tab_permissions::class, 'update'])->name('update');
+				Route::post('wpsp&tab=permissions', [wpsp_tab_permissions::class, 'update'])->name('update');
 			});
 			Route::name('users.')->middleware(SharedDataCapability::class)->group(function() {
 				Route::get('wpsp&tab=users', [wpsp_tab_users::class, 'index'])->name('list');

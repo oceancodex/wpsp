@@ -318,12 +318,13 @@ function getEnvironmentVariables(string $file = '.env'): array {
  * @return bool
  */
 function ensureDBConnect(array $wpConfig = [], array $environment = []): bool {
-	$cacheFile = sys_get_temp_dir() . '/wpsp_db_connect.cache';
+	// Thư mục tạm dùng chung cho cả máy: mỗi website một file, không lấy nhầm kết quả của nhau.
+	$cacheFile = sys_get_temp_dir() . '/wpsp_db_connect_' . md5(__DIR__) . '.cache';
 	$ttl       = 3600;
 
 	// Nếu cache còn hạn thì dùng lại.
 	if (file_exists($cacheFile)) {
-		$cache = json_decode(file_get_contents($cacheFile), true);
+		$cache = json_decode((string)@file_get_contents($cacheFile), true);
 
 		if (
 			is_array($cache) &&
@@ -391,9 +392,9 @@ function ensureDBConnect(array $wpConfig = [], array $environment = []): bool {
 
 		$result = (bool)$stmt->fetch();
 
-		// Lưu cache 60 giây
+		// Lưu cache 60 phút. Không ghi được (vd: file của user khác) thì lần sau kiểm tra lại.
 		if ($result) {
-			file_put_contents($cacheFile, json_encode([
+			@file_put_contents($cacheFile, json_encode([
 				'time'   => time(),
 				'result' => $result,
 			]));
