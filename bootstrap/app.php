@@ -5,6 +5,7 @@ use Illuminate\Foundation\Bootstrap\LoadConfiguration;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use WPSP\WPSP;
+use WPSPCORE\App\WordPress\WordPressClasses;
 
 if (defined('WPSP_ORIGINAL_WP') && WPSP_ORIGINAL_WP) {
 	$wpsp = WPSP::start(false);
@@ -12,6 +13,9 @@ if (defined('WPSP_ORIGINAL_WP') && WPSP_ORIGINAL_WP) {
 	return $app;
 }
 else {
+	// Không có WordPress (PHPUnit, Pest, Larastan): package quét mọi lớp trong app/ vẫn nạp được lớp kế thừa từ WordPress.
+	WordPressClasses::register();
+
 	$app = Application::configure(basePath: dirname(__DIR__))
 		->withRouting(
 			web     : __DIR__ . '/../routes/original/web.php',

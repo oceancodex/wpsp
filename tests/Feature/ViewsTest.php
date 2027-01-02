@@ -4,6 +4,7 @@ namespace WPSP\Tests\Feature;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use WPSPCORE\App\Cache\Stores\TransientStore;
 
 /** Nội dung tĩnh của các view mẫu. */
 class ViewsTest extends TestCase {
@@ -86,6 +87,23 @@ class ViewsTest extends TestCase {
 
 		foreach ($files as $file) {
 			$this->assertMatchesRegularExpression('~<label for="remember"[^>]*>Remember me</label>~', file_get_contents($file), $file);
+		}
+	}
+
+	/** Người dùng sẽ chép mẫu này, kể cả file do make:block tạo ra. */
+	public function test_block_attributes_are_escaped(): void {
+		$core = dirname((new \ReflectionClass(TransientStore::class))->getFileName(), 3);
+
+		foreach ([self::VIEWS . 'blocks/src/block-demo', $core . '/Console/Stubs/Blocks'] as $folder) {
+			$files = glob("$folder/render{.blade,}.php", GLOB_BRACE);
+			$this->assertNotEmpty($files, $folder);
+
+			foreach ($files as $file) {
+				$code   = file_get_contents($file);
+				$escape = str_ends_with($file, '.blade.php') ? '{{ ' : 'esc_html(';
+				$this->assertSame(2, substr_count($code, "\$attributes['"), $file);
+				$this->assertSame(2, substr_count($code, $escape . "\$attributes['"), $file);
+			}
 		}
 	}
 

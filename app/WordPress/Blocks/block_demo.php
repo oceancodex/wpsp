@@ -37,7 +37,7 @@ class block_demo extends BaseBlock {
 //			'selectors'              => [],
 //			'supports'               => null,
 //			'example'                => null,
-//			'render_callback'        => function($attributes, $content, $block) { return 'Custom block "block-demo": ' . ($attributes['title'] ?? ''); },
+//			'render_callback'        => function($attributes, $content, $block) { return 'Custom block "block-demo": ' . esc_html($attributes['title'] ?? ''); },
 //			'variation_callback'     => null,
 //			'attributes'             => null,
 //			'uses_context'           => [],
