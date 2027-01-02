@@ -155,6 +155,8 @@ return [
 		...array_filter(
 			explode(',', (string) env('WPSP_APP_PREVIOUS_KEYS', ''))
 		),
+		// Khoá cũ của từng mạng, khi website có nhiều mạng (multi-network).
+		...(env('WPSP_APP_KEY_PER_SITE', true) ? \WPSP\Funcs::instance()->_siteAppPreviousKeys() : []),
 	],
 
 	/*

@@ -10,6 +10,7 @@
  * một phiên bản Laravel khác.
  *
  * Multisite: mỗi site theo lựa chọn mới nhất của mình (của riêng site, hoặc của cả mạng khi tắt ở trang quản trị mạng).
+ * Website có nhiều mạng (multi-network): mỗi site theo lựa chọn của mạng chứa nó. Mạng còn bật plugin thì giữ dữ liệu.
  * Dữ liệu dùng chung cho cả mạng (bảng, user meta, tệp...) chỉ bị xoá khi site chính chọn xoá và không site nào chọn giữ.
  *
  * Không tự xoá: bài viết thuộc post type của plugin (nội dung người dùng viết) và vai trò (role) do plugin tạo
@@ -39,10 +40,17 @@ if (!defined('WP_UNINSTALL_PLUGIN')) {
 	};
 
 	// Lựa chọn mới nhất của site đang xét. Hai lựa chọn cùng lúc thì ưu tiên giữ dữ liệu.
-	$networkRecord = is_multisite() ? get_site_option($recordName) : null;
-	$latestRecord  = static function() use ($networkRecord, $recordName): ?array {
-		// Quản trị viên mạng xoá plugin khi site này còn đang dùng.
-		if (in_array(WP_UNINSTALL_PLUGIN, (array)get_option('active_plugins'), true)) {
+	$latestRecord = static function() use ($recordName): ?array {
+		$networkId     = is_multisite() ? get_site()->network_id : 0;
+		$networkRecord = $networkId ? get_network_option($networkId, $recordName) : null;
+		$activePlugins = (array)get_option('active_plugins');
+
+		if ($networkId) {
+			$activePlugins = array_merge($activePlugins, array_keys((array)get_network_option($networkId, 'active_sitewide_plugins')));
+		}
+
+		// Quản trị viên mạng xoá plugin khi site này, hoặc mạng khác, còn đang dùng.
+		if (in_array(WP_UNINSTALL_PLUGIN, $activePlugins, true)) {
 			return ['delete_data' => false];
 		}
 
@@ -51,6 +59,8 @@ if (!defined('WP_UNINSTALL_PLUGIN')) {
 		usort($records, static fn($a, $b) => $order($b) <=> $order($a));
 		return $records[0] ?? null;
 	};
+
+	$networkIds = is_multisite() ? get_networks(['fields' => 'ids', 'number' => 0]) : [null];
 
 	// Dữ liệu dùng chung: chỉ cần một site còn muốn giữ là giữ. Site chưa từng dùng plugin thì không tính.
 	$deleteShared = true;
@@ -62,7 +72,7 @@ if (!defined('WP_UNINSTALL_PLUGIN')) {
 		}
 	});
 
-	$forEachSite(static function() use ($wpdb, $recordName, $latestRecord, $deleteShared) {
+	$forEachSite(static function() use ($wpdb, $recordName, $latestRecord, $deleteShared, $networkIds) {
 		$record = $latestRecord();
 		delete_option($recordName);
 
@@ -92,7 +102,9 @@ if (!defined('WP_UNINSTALL_PLUGIN')) {
 
 		// Option dùng chung cho cả mạng.
 		foreach ((array)($data['network_options'] ?? []) as $option) {
-			delete_site_option($option);
+			foreach ($networkIds as $networkId) {
+				delete_network_option($networkId, $option);
+			}
 		}
 
 		// User meta.
@@ -130,6 +142,8 @@ if (!defined('WP_UNINSTALL_PLUGIN')) {
 	});
 
 	if (is_multisite()) {
-		delete_site_option($recordName);
+		foreach ($networkIds as $networkId) {
+			delete_network_option($networkId, $recordName);
+		}
 	}
 })();
